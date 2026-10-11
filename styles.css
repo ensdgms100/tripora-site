@@ -202,3 +202,19 @@ body.theme-dark .inbox-message-preview,body.theme-dark .inbox-message-top time,b
   .admin-link span:not(.arrow){font-size:8px}
   .menu-toggle{padding:0 2px}
 }
+
+/* Keep the compact mobile header and decorative art inside narrow screens */
+@media(max-width:360px){
+  html,body{overflow-x:clip}
+  .site-header{width:calc(100% - 38px)}
+  .brand{gap:5px}
+  .brand-mark{width:27px;height:27px}
+  .brand-type{font-size:15px}
+  .header-actions{gap:2px}
+  .language-switch{min-width:33px;padding:0 4px}
+  .instagram-link{width:28px;height:28px;padding:6px}
+  .admin-link{gap:4px;padding:6px 7px}
+  .admin-link .arrow{display:none}
+  .admin-link span:not(.arrow){font-size:8px}
+  .menu-toggle{padding:0 1px;font-size:17px}
+}
