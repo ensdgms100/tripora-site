@@ -1,5 +1,21 @@
 [
   {
+    "id": "trip-f74ab5b8-c197-4e60-9e41-67a64c84ac47",
+    "country": "İtalya",
+    "city": "Pisa",
+    "continent": "Avrupa",
+    "date": "2026-10",
+    "title": "Pisa'nın eğik silueti",
+    "excerpt": "Mermer kaplı eğik kule, mavi gökyüzüne karşı Piazza dei Miracoli'de yükseliyor.",
+    "story": "Pisa'nın ünlü kulesi, mermer katları ve hafif eğimiyle daha uzaktan bile hemen tanınıyor. Mavi gökyüzüne karşı yükselen silueti izlerken meydandaki tarihî taş işçiliği de gözden kaçmıyor.",
+    "countryEn": "Italy",
+    "cityEn": "Pisa",
+    "titleEn": "Pisa's Leaning Silhouette",
+    "excerptEn": "The marble-clad Leaning Tower rises above Piazza dei Miracoli against a blue sky.",
+    "storyEn": "Pisa's famous tower is recognizable from afar, with its marble tiers and unmistakable tilt. As its silhouette rises against the blue sky, the historic stonework across the square adds another layer to the view.",
+    "image": "/uploads/trip-0f685f91-1239-46f7-92a8-0ba72194d0cd.jpg"
+  },
+  {
     "id": "trip-a8b30136-fe5f-4404-bb9c-54ce5c3c2c9d",
     "country": "Slovakya",
     "city": "Bratislava",
@@ -222,22 +238,6 @@
     "excerptEn": "A bridge over the Miljacka reflects Sarajevo's old-town character in the water.",
     "storyEn": "In Sarajevo, a stone bridge over the Miljacka connects historic buildings on both banks. Reflections on the water and the old façades gather traces of the city's different eras into one view.",
     "image": "/uploads/trip-edc66b38-a8bc-4b55-ad8b-27c5ad4b2044.jpg"
-  },
-  {
-    "id": "trip-f74ab5b8-c197-4e60-9e41-67a64c84ac47",
-    "country": "İtalya",
-    "city": "Pisa",
-    "continent": "Avrupa",
-    "date": "2026-10",
-    "title": "Pisa'nın eğik silueti",
-    "excerpt": "Mermer kaplı eğik kule, mavi gökyüzüne karşı Piazza dei Miracoli'de yükseliyor.",
-    "story": "Pisa'nın ünlü kulesi, mermer katları ve hafif eğimiyle daha uzaktan bile hemen tanınıyor. Mavi gökyüzüne karşı yükselen silueti izlerken meydandaki tarihî taş işçiliği de gözden kaçmıyor.",
-    "countryEn": "Italy",
-    "cityEn": "Pisa",
-    "titleEn": "Pisa's Leaning Silhouette",
-    "excerptEn": "The marble-clad Leaning Tower rises above Piazza dei Miracoli against a blue sky.",
-    "storyEn": "Pisa's famous tower is recognizable from afar, with its marble tiers and unmistakable tilt. As its silhouette rises against the blue sky, the historic stonework across the square adds another layer to the view.",
-    "image": "/uploads/trip-0f685f91-1239-46f7-92a8-0ba72194d0cd.jpg"
   },
   {
     "id": "trip-1dd94b50-bb60-43d1-af9a-c3cc860a0e0e",
