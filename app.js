@@ -38,7 +38,7 @@ let revealObserver;
 let lilyFrame = 0;
 
 async function loadEntries(){
-  try { const response=await fetch("/api/entries");if(!response.ok)throw new Error("Sunucu yanıt vermedi.");entries=await response.json(); }
+  try { const response=await fetch("/api/entries");if(!response.ok)throw new Error("Sunucu yanıt vermedi.");entries=await response.json();entries.sort((a,b)=>{const dateA=/^\\d{4}-\\d{2}$/.test(a.date||"")?a.date:"";const dateB=/^\\d{4}-\\d{2}$/.test(b.date||"")?b.date:"";return dateB.localeCompare(dateA);}); }
   catch { entries=[];showToast("Gezi notlarına ulaşılamadı. Sunucunun çalıştığını kontrol et."); }
 }
 function escapeHtml(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
