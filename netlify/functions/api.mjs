@@ -114,8 +114,8 @@ async function allEntries(db) {
   const ids = await entriesIndex(db);
   const entries = (await Promise.all(ids.map((id) => db.get(`entries/${id}`, { type: "json" })))).filter(Boolean);
   return entries.sort((a, b) => {
-    const dateA = /^\\d{4}-\\d{2}$/.test(a.date || "") ? a.date : "9999-99";
-    const dateB = /^\\d{4}-\\d{2}$/.test(b.date || "") ? b.date : "9999-99";
+    const dateA = /^\d{4}-\d{2}$/.test(a.date || "") ? a.date : "9999-99";
+    const dateB = /^\d{4}-\d{2}$/.test(b.date || "") ? b.date : "9999-99";
     return dateA.localeCompare(dateB);
   });
 }
