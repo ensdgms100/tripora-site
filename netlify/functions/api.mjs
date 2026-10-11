@@ -100,6 +100,13 @@ async function entriesIndex(db) {
       ids = [];
     }
   }
+  const knownIds = new Set(ids);
+  const additions = SEED_ENTRIES.filter((entry) => !knownIds.has(entry.id));
+  if (additions.length) {
+    for (const entry of additions) await db.setJSON(`entries/${entry.id}`, entry);
+    ids = [...ids, ...additions.map((entry) => entry.id)];
+    await db.setJSON("entries/index", ids);
+  }
   return ids;
 }
 
