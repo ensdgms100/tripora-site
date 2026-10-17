@@ -143,13 +143,24 @@ function normalizedEntry(body, id, image) {
     titleEn: cleanText(body.titleEn, 90),
     excerptEn: cleanText(body.excerptEn, 150),
     storyEn: cleanText(body.storyEn, 12000),
+    instagramUrl: cleanText(body.instagramUrl, 500),
     image,
   };
+}
+
+function validInstagramPostUrl(value = "") {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && ["instagram.com", "www.instagram.com"].includes(url.hostname) && /^\/(p|reel|tv)\/[^/]+\/?$/.test(url.pathname);
+  } catch {
+    return false;
+  }
 }
 
 function validateEntry(entry) {
   if (!entry.country || !entry.city || !entry.title || !entry.image) return "Ülke, şehir, başlık ve fotoğraf gerekli.";
   if (!["Avrupa", "Asya", "Afrika", "Amerika", "Okyanusya"].includes(entry.continent)) return "Bir kıta seçmelisin.";
+  if (entry.instagramUrl && !validInstagramPostUrl(entry.instagramUrl)) return "Geçerli bir Instagram gönderi bağlantısı eklemelisin.";
   return "";
 }
 
