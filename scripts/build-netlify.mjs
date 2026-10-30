@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const publicDir = path.join(root, "public");
-const files = ["index.html", "app.js", "styles.css", "favicon.svg"];
+const files = ["index.html", "app.js", "styles.css", "favicon.svg", "ads.txt"];
 
 await rm(publicDir, { recursive: true, force: true });
 await mkdir(publicDir, { recursive: true });
