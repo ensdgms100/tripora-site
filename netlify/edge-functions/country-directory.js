@@ -60,8 +60,7 @@ export default async (request, context) => {
     const entries = await apiResponse.json();
     if (!Array.isArray(entries)) return response;
 
-    const acceptedLanguage = request.headers.get("accept-language") || "";
-    const language = acceptedLanguage.toLowerCase().startsWith("tr") ? "tr" : "en";
+    const language = new URL(request.url).searchParams.get("lang") === "tr" ? "tr" : "en";
     const directory = countryMarkup(entries, language);
     const html = await response.text();
     const transformed = html
