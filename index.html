@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Noto+Serif+JP:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/styles.css">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1589289252083977" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -37,7 +37,6 @@
       <div class="header-actions">
         <button class="language-switch" id="language-switch" type="button" aria-label="Switch language">EN <span>↗</span></button>
         <a class="instagram-link" href="https://www.instagram.com/ensdgms/" target="_blank" rel="noopener noreferrer" aria-label="Instagram profile @ensdgms, opens in a new tab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.8" r=".8" class="instagram-dot"/></svg><span class="instagram-name">@ensdgms</span><span class="arrow">↗</span></a>
-        <button class="admin-link" data-action="open-admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0"/></svg><span data-i18n="adminLogin">Yönetici girişi</span><span class="arrow">↗</span></button>
         <button class="menu-toggle" aria-label="Menüyü aç" aria-controls="main-nav" aria-expanded="false" data-action="menu">☰</button>
       </div>
     </header>
@@ -53,7 +52,7 @@
         </div>
         <div class="hero-art">
           <button class="hero-photo" id="hero-photo" type="button" data-action="hero-open" aria-label="Gezi hikâyesini aç"><img id="hero-image" alt="" fetchpriority="high"></button>
-          <div class="photo-caption" aria-live="polite"><span class="caption-index"><span id="hero-current">01</span> / <span id="hero-total">04</span></span><span id="hero-caption">A new page awaits</span><span class="caption-star">✳</span><div class="hero-slide-controls"><button type="button" data-action="hero-prev" aria-label="Önceki fotoğraf">←</button><button type="button" data-action="hero-next" aria-label="Sonraki fotoğraf">→</button></div></div>
+          <div class="photo-caption" aria-live="polite"><span class="caption-index"><span id="hero-current">01</span> / <span id="hero-total">00</span></span><span id="hero-caption">A new page awaits</span><span class="caption-star">✳</span><div class="hero-slide-controls"><button type="button" data-action="hero-prev" aria-label="Önceki fotoğraf">←</button><button type="button" data-action="hero-next" aria-label="Sonraki fotoğraf">→</button></div></div>
           <div class="hero-note"><span class="note-pin">✿</span><span data-i18n="photoNote">From the<br>travel journal</span></div>
         </div>
         <div class="hero-side-label">TRAVEL JOURNAL · 世界を旅する</div>
@@ -62,10 +61,18 @@
 
       <section class="stats-band wrap" aria-label="Travel journal statistics">
         <div class="stat-lead" data-i18n="statsLead">A life in<br>little journeys.</div>
-        <div class="stat"><strong id="country-count">04</strong><span data-i18n="countries">countries</span></div>
-        <div class="stat"><strong id="memory-count">12</strong><span data-i18n="memories">memories</span></div>
-        <div class="stat"><strong id="continent-count">03</strong><span data-i18n="continents">continents</span></div>
+        <div class="stat"><strong id="country-count">00</strong><span data-i18n="countries">countries</span></div>
+        <div class="stat"><strong id="memory-count">00</strong><span data-i18n="memories">memories</span></div>
+        <div class="stat"><strong id="continent-count">00</strong><span data-i18n="continents">continents</span></div>
         <div class="stat-aside" data-i18n="statsAside">Every place leaves<br>a little trace.</div>
+      </section>
+
+      <section class="country-index wrap" aria-label="Visited countries">
+        <div class="map-heading"><div><p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="mapEyebrow">GEZİ GÜNLÜĞÜNDEKİ İZLER</span></p><h2 data-i18n="mapTitle">Gezdiğim yerler<span class="heading-period">.</span></h2></div><p data-i18n="mapIntro">Haritadaki bir ülkeye dokun, o ülkenin hikâyelerine göz at.</p></div>
+        <div class="map-legend" aria-label="Map legend"><span><i class="map-legend-swatch is-visited"></i><span data-i18n="mapVisited">Visited</span></span><span><i class="map-legend-swatch"></i><span data-i18n="mapNotVisited">Not visited</span></span></div><div class="country-map-stage" id="country-map-stage"><svg class="world-map-art" id="world-map" viewBox="0 0 1000 500" role="group" aria-label="Interactive world map"><rect class="map-ocean" x="0" y="0" width="1000" height="500"/><g id="country-map-features"></g></svg><div class="map-zoom-controls" role="group" data-i18n-aria="mapZoomControls" aria-label="Map zoom controls"><button type="button" data-action="map-zoom-in" data-i18n-aria="mapZoomIn" aria-label="Zoom in">+</button><button type="button" data-action="map-zoom-out" data-i18n-aria="mapZoomOut" aria-label="Zoom out">−</button><span id="map-zoom-level" aria-live="polite">100%</span><button type="button" data-action="map-zoom-reset" data-i18n-aria="mapZoomReset" aria-label="Reset map zoom">↺</button></div></div><p class="map-attribution">Map data: <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener noreferrer">Natural Earth · World Atlas</a></p>
+        <div class="map-country-list" id="map-country-list"></div>
+        <div class="map-selection" id="map-selection" aria-live="polite"></div>
+        <div id="country-directory"></div>
       </section>
 
       <section class="journeys-section wrap" id="journeys">
@@ -102,6 +109,10 @@
   <main id="admin-view" class="view admin-view" hidden></main>
   <div id="detail-modal" class="modal" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+  <script src="/app.js"></script>
 </body>
 </html>
+
+
+
+
