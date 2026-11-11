@@ -20,7 +20,7 @@ export default async (request) => {
     const entry = Array.isArray(entries) ? entries.find((item) => String(item.id) === id) : null;
     if (!entry) return new Response("<!doctype html><html lang='en'><meta charset='utf-8'><title>Story not found · Tripora</title><body><h1>Story not found</h1><a href='/'>Back to Tripora</a></body></html>", { status: 404, headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" } });
 
-    const language = (url.searchParams.get("lang") || request.headers.get("accept-language") || "en").toLowerCase().startsWith("tr") ? "tr" : "en";
+    const language = url.searchParams.get("lang") === "tr" ? "tr" : "en";
     const city = translated(entry, "city", language) || (language === "en" ? cityEnglish[entry.city] : "") || entry.city || "";
     const country = translated(entry, "country", language) || (language === "en" ? countryEnglish[entry.country] : "") || entry.country || "";
     const title = translated(entry, "title", language) || city;
