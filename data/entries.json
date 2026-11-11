@@ -208,22 +208,6 @@
     "image": "/uploads/trip-6fa9682e-a14d-4a69-8fc9-2577e8cfe2d3.jpg"
   },
   {
-    "id": "trip-73384c68-87cc-46bb-aac2-fcba2a2bb10a",
-    "country": "Finlandiya",
-    "city": "Helsinki",
-    "continent": "Avrupa",
-    "date": "2025-04",
-    "title": "Helsinki'de kubbenin altındaki desenler",
-    "excerpt": "Dairesel kubbe süslemeleri, Helsinki'nin tarihî iç mekânlarına ışık ve ayrıntı katıyor.",
-    "story": "Helsinki'deki bu kubbenin merkezinden yayılan desenler, yukarı bakıldıkça yeni renkler ve ince ayrıntılar gösteriyor. Dairesel mimari, mekânın içinde sessiz bir denge kurarken gün ışığı süslemelerin üzerinden yumuşakça geçiyor.",
-    "countryEn": "Finland",
-    "cityEn": "Helsinki",
-    "titleEn": "Patterns Beneath a Helsinki Dome",
-    "excerptEn": "Circular dome ornament brings color and detail to one of Helsinki's historic interiors.",
-    "storyEn": "Patterns radiating from the center of this Helsinki dome reveal new colors and fine details with every glance upward. The circular architecture creates a quiet balance inside the space as daylight moves softly across the ornament.",
-    "image": "/uploads/trip-22e80434-07f7-444e-85c1-9bb6d7bea409.jpg"
-  },
-  {
     "id": "trip-e0198536-1e58-46cd-8f8a-2437e888afc3",
     "country": "Bosna Hersek",
     "city": "Saraybosna",
@@ -238,6 +222,22 @@
     "excerptEn": "A bridge over the Miljacka reflects Sarajevo's old-town character in the water.",
     "storyEn": "In Sarajevo, a stone bridge over the Miljacka connects historic buildings on both banks. Reflections on the water and the old façades gather traces of the city's different eras into one view.",
     "image": "/uploads/trip-edc66b38-a8bc-4b55-ad8b-27c5ad4b2044.jpg"
+  },
+  {
+    "id": "trip-73384c68-87cc-46bb-aac2-fcba2a2bb10a",
+    "country": "Finlandiya",
+    "city": "Helsinki",
+    "continent": "Avrupa",
+    "date": "2025-04",
+    "title": "Helsinki'de kubbenin altındaki desenler",
+    "excerpt": "Dairesel kubbe süslemeleri, Helsinki'nin tarihî iç mekânlarına ışık ve ayrıntı katıyor.",
+    "story": "Helsinki'deki bu kubbenin merkezinden yayılan desenler, yukarı bakıldıkça yeni renkler ve ince ayrıntılar gösteriyor. Dairesel mimari, mekânın içinde sessiz bir denge kurarken gün ışığı süslemelerin üzerinden yumuşakça geçiyor.",
+    "countryEn": "Finland",
+    "cityEn": "Helsinki",
+    "titleEn": "Patterns Beneath a Helsinki Dome",
+    "excerptEn": "Circular dome ornament brings color and detail to one of Helsinki's historic interiors.",
+    "storyEn": "Patterns radiating from the center of this Helsinki dome reveal new colors and fine details with every glance upward. The circular architecture creates a quiet balance inside the space as daylight moves softly across the ornament.",
+    "image": "/uploads/trip-22e80434-07f7-444e-85c1-9bb6d7bea409.jpg"
   },
   {
     "id": "trip-1dd94b50-bb60-43d1-af9a-c3cc860a0e0e",
@@ -323,11 +323,16 @@
     "id": "trip-af276d7f-758f-4af4-9372-54b1285616aa",
     "country": "Cezayir",
     "city": "Cezayir",
+    "countryEn": "Algeria",
+    "cityEn": "Ancient Roman ruins",
     "continent": "Afrika",
     "date": "2023-11",
     "title": "Akdeniz'e açılan beyaz şehir",
     "excerpt": "Cezayir'in yamaçlara yayılan beyaz evleri, maviliklere bakan sokaklarla buluşuyor.",
     "story": "Cezayir'de sokaklar yokuşlardan aşağı Akdeniz'e doğru uzanıyor. Beyaz cephelerin arasından görünen deniz, şehrin her köşesine ferah bir ışık katıyor. Casbah'ın dar geçitlerinde dolaşırken eski şehrin ritmini hissediyor, kıyıya yaklaştıkça manzaranın tadını çıkarıyorum.",
+    "titleEn": "Where Ancient Stones Still Speak",
+    "excerptEn": "Weathered Roman columns rise above an open landscape, carrying Algeria's layered history into view.",
+    "storyEn": "Among Algeria's ancient stone ruins, rows of weathered columns stand beneath a wide, changing sky. Their carved capitals and timeworn surfaces hint at the lives once gathered here. I walk slowly between the stones, taking in the quiet landscape and the many layers of history held in this place.",
     "image": "/uploads/trip-6dc05f20-7b01-4e1d-bf79-45812ed7680d.jpg"
   },
   {

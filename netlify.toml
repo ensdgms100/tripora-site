@@ -8,3 +8,12 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+[[edge_functions]]
+function = "country-directory"
+path = "/"
+
+[[edge_functions]]
+function = "story-page"
+path = "/journeys/*"
+

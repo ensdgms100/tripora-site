@@ -107,6 +107,24 @@ async function entriesIndex(db) {
     ids = [...ids, ...additions.map((entry) => entry.id)];
     await db.setJSON("entries/index", ids);
   }
+  // Fill only missing English fields once; preserve every existing Netlify Blob edit.
+  if (!(await db.get("meta/seed-translations-v1"))) {
+    const seedById = new Map(SEED_ENTRIES.map((entry) => [entry.id, entry]));
+    for (const id of ids) {
+      const current = await db.get(`entries/${id}`, { type: "json" });
+      const seed = seedById.get(id);
+      if (!current || !seed) continue;
+      let changed = false;
+      for (const key of ["countryEn", "cityEn", "titleEn", "excerptEn", "storyEn"]) {
+        if (!(typeof current[key] === "string" && current[key].trim()) && typeof seed[key] === "string" && seed[key].trim()) {
+          current[key] = seed[key];
+          changed = true;
+        }
+      }
+      if (changed) await db.setJSON(`entries/${id}`, current);
+    }
+    await db.set("meta/seed-translations-v1", "yes");
+  }
   return ids;
 }
 

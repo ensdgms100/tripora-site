@@ -1,21 +1,24 @@
 const COPY = {
-  tr:{navHome:"Ana sayfa",navJourneys:"Yolculuklar",navAbout:"Hakkında",navContact:"İletişim",adminLogin:"Yönetici girişi",themeDark:"Karanlık mod",themeLight:"Aydınlık mod",contactEyebrow:"BİR NOT BIRAK",contactTitle:"Bir sorun mu var?<br><em>Yaz bana.</em>",contactIntro:"Yolculuklarla ilgili merak ettiklerini bu formdan gönderebilirsin.",contactName:"ADIN",contactEmail:"E-POSTA ADRESİN",contactMessage:"MESAJIN",contactSend:"Mesajı gönder",contactSuccess:"Mesajın ulaştı. En kısa zamanda sana döneceğim.",contactError:"Mesaj gönderilemedi. Biraz sonra tekrar dener misin?",contactPrivacy:"Mesajın ve e-posta adresin yanıt verebilmem için saklanır.",contactNamePlaceholder:"Adın",contactEmailPlaceholder:"ornek@eposta.com",contactMessagePlaceholder:"Sorunu ya da merak ettiğini buraya yaz...",heroEyebrow:"KİŞİSEL GEZİ GÜNLÜĞÜ",heroTitle:"Dünyadan<br><em>hikâyeler.</em>",heroIntro:"Her yolculuktan kalan bir fotoğraf, bir his, bir hikâye. Dünyayı birlikte sayfa sayfa gezelim.",heroButton:"Yolculukları keşfet",heroNote:"Uzaklar yakın, anılar hep bizimle.",photoNote:"Gezi<br>günlüğünden",statsLead:"Küçük<br>yolculuklarla dolu bir hayat.",countries:"ülke",memories:"anı",continents:"kıta",statsAside:"Her yer insanda<br>küçük bir iz bırakır.",sectionEyebrow:"GEZİ GÜNLÜĞÜNDEN SAYFALAR",sectionTitle:"Yolculuklarım<span class=\"heading-period\">.</span>",sectionIntro:"Gezdiğim yerler, fark ettiğim ayrıntılar<br>ve saklamak istediğim anlar.",endnote:"DAHA GİDİLECEK ÇOK YOL VAR",quote:"Dünyanın bir köşesinde<br><em>keşfedilmeyi bekleyen bir şey var.</em>",quoteLabel:"GÜNLÜKTEN BİR NOT",quoteFoot:"HER YOLCULUK BİR HİKÂYE",footerCopy:"Dünya dolusu hikâye, yolculuk yolculuk.",search:"Bir yer ara...",searchAria:"Yolculuklarda ara",regions:["Tümü","Avrupa","Asya","Afrika","Amerika","Okyanusya"],read:"HİKÂYEYİ OKU",emptyTitle:"Burada henüz bir hikâye yok.",emptyText:"Başka bir kıta seç veya farklı bir kelime ara.",storyLabel:"GEZİ GÜNLÜĞÜNDEN · HER YOLCULUK BİR HİKÂYE",instagramPost:"Instagram’da gör",newPage:"Yeni yolculuğunun hikâyesi yakında burada."},
-  en:{navHome:"Home",navJourneys:"Journeys",navAbout:"About",navContact:"Contact",adminLogin:"Admin login",themeDark:"Dark mode",themeLight:"Light mode",contactEyebrow:"LEAVE A NOTE",contactTitle:"Have a question?<br><em>Write to me.</em>",contactIntro:"Send me a note if you have a question about any of the journeys.",contactName:"YOUR NAME",contactEmail:"YOUR EMAIL ADDRESS",contactMessage:"YOUR MESSAGE",contactSend:"Send message",contactSuccess:"Your message arrived. I’ll get back to you soon.",contactError:"Your message couldn’t be sent. Please try again in a moment.",contactPrivacy:"Your message and email address are stored so I can reply.",contactNamePlaceholder:"Your name",contactEmailPlaceholder:"you@example.com",contactMessagePlaceholder:"Write your question here...",heroEyebrow:"A PERSONAL TRAVEL JOURNAL",heroTitle:"Stories<br><em>from afar.</em>",heroIntro:"A photograph, a feeling, a story from every journey. Let’s explore the world one page at a time.",heroButton:"Explore the journeys",heroNote:"Faraway places, close to heart.",photoNote:"From the<br>travel journal",statsLead:"A life in<br>little journeys.",countries:"countries",memories:"memories",continents:"continents",statsAside:"Every place leaves<br>a little trace.",sectionEyebrow:"PAGES FROM THE JOURNAL",sectionTitle:"My journeys<span class=\"heading-period\">.</span>",sectionIntro:"Places I’ve wandered, details I’ve noticed,<br>and moments I want to keep.",endnote:"THERE IS ALWAYS ANOTHER ROAD",quote:"Somewhere, something incredible<br><em>is waiting to be discovered.</em>",quoteLabel:"A NOTE FROM THE JOURNAL",quoteFoot:"EVERY JOURNEY IS A STORY",footerCopy:"A world of stories, one journey at a time.",search:"Search a place...",searchAria:"Search journeys",regions:["All","Europe","Asia","Africa","Americas","Oceania"],read:"READ THE STORY",emptyTitle:"No stories on this page yet.",emptyText:"Choose another continent or try a different search.",storyLabel:"FROM THE TRAVEL JOURNAL · EVERY JOURNEY IS A STORY",instagramPost:"View on Instagram",newPage:"A new journey is waiting to be written."}
+  tr:{navHome:"Ana sayfa",navJourneys:"Yolculuklar",navAbout:"Hakkında",navContact:"İletişim",adminLogin:"Yönetici girişi",themeDark:"Karanlık mod",themeLight:"Aydınlık mod",contactEyebrow:"BİR NOT BIRAK",contactTitle:"Bir sorun mu var?<br><em>Yaz bana.</em>",contactIntro:"Yolculuklarla ilgili merak ettiklerini bu formdan gönderebilirsin.",contactName:"ADIN",contactEmail:"E-POSTA ADRESİN",contactMessage:"MESAJIN",contactSend:"Mesajı gönder",contactSuccess:"Mesajın ulaştı. En kısa zamanda sana döneceğim.",contactError:"Mesaj gönderilemedi. Biraz sonra tekrar dener misin?",contactPrivacy:"Mesajın ve e-posta adresin yanıt verebilmem için saklanır.",contactNamePlaceholder:"Adın",contactEmailPlaceholder:"ornek@eposta.com",contactMessagePlaceholder:"Sorunu ya da merak ettiğini buraya yaz...",heroEyebrow:"KİŞİSEL GEZİ GÜNLÜĞÜ",heroTitle:"Dünyadan<br><em>hikâyeler.</em>",heroIntro:"Her yolculuktan kalan bir fotoğraf, bir his, bir hikâye. Dünyayı birlikte sayfa sayfa gezelim.",heroButton:"Yolculukları keşfet",heroNote:"Uzaklar yakın, anılar hep bizimle.",photoNote:"Gezi<br>günlüğünden",statsLead:"Küçük<br>yolculuklarla dolu bir hayat.",countries:"ülke",memories:"anı",continents:"kıta",statsAside:"Her yer insanda<br>küçük bir iz bırakır.",sectionEyebrow:"GEZİ GÜNLÜĞÜNDEN SAYFALAR",sectionTitle:"Yolculuklarım<span class=\"heading-period\">.</span>",sectionIntro:"Gezdiğim yerler, fark ettiğim ayrıntılar<br>ve saklamak istediğim anlar.",endnote:"DAHA GİDİLECEK ÇOK YOL VAR",quote:"Dünyanın bir köşesinde<br><em>keşfedilmeyi bekleyen bir şey var.</em>",quoteLabel:"GÜNLÜKTEN BİR NOT",quoteFoot:"HER YOLCULUK BİR HİKÂYE",mapEyebrow:"GEZİ GÜNLÜĞÜNDEKİ İZLER",mapTitle:"Gezdiğim yerler",mapIntro:"Haritadaki bir ülkeye dokun, o ülkenin hikâyelerine göz at.",mapVisited:"Gezdiğim yerler",mapNotVisited:"Henüz gitmediklerim",mapZoomIn:"Yakınlaştır",mapZoomOut:"Uzaklaştır",mapZoomReset:"Haritayı sıfırla",mapZoomControls:"Harita yakınlaştırma kontrolleri",footerCopy:"Dünya dolusu hikâye, yolculuk yolculuk.",search:"Bir yer ara...",searchAria:"Yolculuklarda ara",regions:["Tümü","Avrupa","Asya","Afrika","Amerika","Okyanusya"],read:"HİKÂYEYİ OKU",emptyTitle:"Burada henüz bir hikâye yok.",emptyText:"Başka bir kıta seç veya farklı bir kelime ara.",storyLabel:"GEZİ GÜNLÜĞÜNDEN · HER YOLCULUK BİR HİKÂYE",instagramPost:"Instagram gönderisini aç",newPage:"Yeni yolculuğunun hikâyesi yakında burada."},
+  en:{navHome:"Home",navJourneys:"Journeys",navAbout:"About",navContact:"Contact",adminLogin:"Admin login",themeDark:"Dark mode",themeLight:"Light mode",contactEyebrow:"LEAVE A NOTE",contactTitle:"Have a question?<br><em>Write to me.</em>",contactIntro:"Send me a note if you have a question about any of the journeys.",contactName:"YOUR NAME",contactEmail:"YOUR EMAIL ADDRESS",contactMessage:"YOUR MESSAGE",contactSend:"Send message",contactSuccess:"Your message arrived. I’ll get back to you soon.",contactError:"Your message couldn’t be sent. Please try again in a moment.",contactPrivacy:"Your message and email address are stored so I can reply.",contactNamePlaceholder:"Your name",contactEmailPlaceholder:"you@example.com",contactMessagePlaceholder:"Write your question here...",heroEyebrow:"A PERSONAL TRAVEL JOURNAL",heroTitle:"Stories<br><em>from afar.</em>",heroIntro:"A photograph, a feeling, a story from every journey. Let’s explore the world one page at a time.",heroButton:"Explore the journeys",heroNote:"Faraway places, close to heart.",photoNote:"From the<br>travel journal",statsLead:"A life in<br>little journeys.",countries:"countries",memories:"memories",continents:"continents",statsAside:"Every place leaves<br>a little trace.",sectionEyebrow:"PAGES FROM THE JOURNAL",sectionTitle:"My journeys<span class=\"heading-period\">.</span>",sectionIntro:"Places I’ve wandered, details I’ve noticed,<br>and moments I want to keep.",endnote:"THERE IS ALWAYS ANOTHER ROAD",quote:"Somewhere, something incredible<br><em>is waiting to be discovered.</em>",quoteLabel:"A NOTE FROM THE JOURNAL",quoteFoot:"EVERY JOURNEY IS A STORY",mapEyebrow:"TRACES IN THE TRAVEL JOURNAL",mapTitle:"My travels",mapIntro:"Tap a country on the map to explore its stories.",mapVisited:"Visited",mapNotVisited:"Not visited",mapZoomIn:"Zoom in",mapZoomOut:"Zoom out",mapZoomReset:"Reset map zoom",mapZoomControls:"Map zoom controls",footerCopy:"A world of stories, one journey at a time.",search:"Search a place...",searchAria:"Search journeys",regions:["All","Europe","Asia","Africa","Americas","Oceania"],read:"READ THE STORY",emptyTitle:"No stories on this page yet.",emptyText:"Choose another continent or try a different search.",storyLabel:"FROM THE TRAVEL JOURNAL · EVERY JOURNEY IS A STORY",instagramPost:"Open this Instagram post",newPage:"A new journey is waiting to be written."}
 };
-let language = localStorage.getItem("tripora-language") || (navigator.language.toLowerCase().startsWith("tr") ? "tr" : "en");
+let language = localStorage.getItem("tripora-language") || "en";
 let darkMode = localStorage.getItem("tripora-theme") === "dark";
 let heroIndex = 0;
 let heroTimer;
 let heroTransition;
 function copy(key){return COPY[language][key];}
 function applyTheme(){document.body.classList.toggle("theme-dark",darkMode);const button=document.querySelector(".nav-theme-toggle");if(button){button.setAttribute("aria-pressed",String(darkMode));button.querySelector("[data-i18n]").textContent=copy(darkMode?"themeLight":"themeDark");button.querySelector(".theme-toggle-icon").textContent=darkMode?"☀":"☾";}}
+function updateMenuLabel(open=document.querySelector(".main-nav")?.classList.contains("open")){const button=document.querySelector(".menu-toggle");if(button)button.setAttribute("aria-label",language==="en"?(open?"Close menu":"Open menu"):(open?"Menüyü kapat":"Menüyü aç"));}
 function applyLanguage(){
   document.documentElement.lang=language;document.title=language==="en"?"Tripora — A world of stories":"Tripora — Dünyadan hikâyeler";
   document.querySelectorAll("[data-i18n]").forEach(node=>{const value=COPY[language][node.dataset.i18n];if(value!==undefined)node.innerHTML=value;});
   const toggle=document.getElementById("language-switch");if(toggle){toggle.innerHTML=`${language==="tr"?"EN":"TR"} <span>↗</span>`;toggle.setAttribute("aria-label",language==="tr"?"Switch language to English":"Dili Türkçe yap");}
   const search=document.getElementById("search-input");if(search){search.placeholder=copy("search");search.setAttribute("aria-label",copy("searchAria"));}
-  document.querySelectorAll("[data-i18n-placeholder]").forEach(node=>{node.placeholder=copy(node.dataset.i18nPlaceholder);});
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(node=>{node.placeholder=copy(node.dataset.i18nPlaceholder);});document.querySelectorAll("[data-i18n-aria]").forEach(node=>node.setAttribute("aria-label",copy(node.dataset.i18nAria)));
   document.querySelector(".main-nav")?.setAttribute("aria-label",language==="tr"?"Ana menü":"Main navigation");
+  document.querySelector("[data-action=hero-prev]")?.setAttribute("aria-label",language==="tr"?"Önceki fotoğraf":"Previous photo");
+  document.querySelector("[data-action=hero-next]")?.setAttribute("aria-label",language==="tr"?"Sonraki fotoğraf":"Next photo");
   applyTheme();
   const tabs=document.getElementById("filter-tabs");if(tabs)tabs.setAttribute("aria-label",language==="tr"?"Kıtaya göre filtrele":"Filter by continent");
 }
@@ -30,6 +33,7 @@ const DEMO_ENTRIES = [
 const REGIONS = ["Tümü", "Avrupa", "Asya", "Afrika", "Amerika", "Okyanusya"];
 let entries = [];
 let activeRegion = "Tümü";
+let activeCountry = "";
 let editingId = null;
 let uploadedImage = "";
 let toastTimer;
@@ -42,9 +46,15 @@ async function loadEntries(){
   catch { entries=[];showToast("Gezi notlarına ulaşılamadı. Sunucunun çalıştığını kontrol et."); }
 }
 function escapeHtml(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
-function validInstagramPostUrl(value=""){try{const url=new URL(value);return url.protocol==="https:"&&["instagram.com","www.instagram.com"].includes(url.hostname)&&/^\/(p|reel|tv)\/[^/]+\/?$/.test(url.pathname);}catch{return false;}}
-
-function formatDate(date){if(!date)return "";const d=new Date(`${date}-01T12:00:00`);return new Intl.DateTimeFormat(language==="en"?"en-US":"tr-TR",{month:"long",year:"numeric"}).format(d);}
+function validInstagramPostUrl(value=""){
+  try{const url=new URL(value);return url.protocol==="https:"&&["instagram.com","www.instagram.com"].includes(url.hostname)&&/^\/(p|reel|tv)\/[^/]+\/?$/.test(url.pathname);}
+  catch{return false;}
+}
+function formatDate(date){if(!date)return "";const d=new Date(`${date}-01T12:00:00`);return new Intl.DateTimeFormat(language==="en"?"en-US":"tr-TR",{month:"long",year:"numeric"}).format(d);}function storySlug(entry){
+  const source=entry.titleEn||entry.title||entry.cityEn||entry.city||entry.id;
+  return String(source).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,72)||entry.id;
+}
+function storyPath(entry){return `/journeys/${encodeURIComponent(entry.id)}/${storySlug(entry)}`;}
 function field(entry,name){
   const value=language==="en"&&entry[`${name}En`]?entry[`${name}En`]:entry[name]||"";
   if(language==="en"&&name==="country")return ({"Türkiye":"Turkey","İtalya":"Italy","Yunanistan":"Greece","Endonezya":"Indonesia","Japonya":"Japan","Fas":"Morocco"}[value]||value);
@@ -62,7 +72,7 @@ function observeReveals(elements){
 }
 function setupScrollReveals(){observeReveals(document.querySelectorAll(".hero-copy,.hero-art,.stats-band,.section-heading,.journey-controls,.journey-card,.grid-endnote,.quote-inner,.site-footer"));}
 function stopHeroSlideshow(){clearTimeout(heroTimer);heroTimer=null;}
-function scheduleHeroSlide(){stopHeroSlideshow();if(entries.length<2||document.hidden||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;heroTimer=setTimeout(()=>{setHeroSlide(heroIndex+1);scheduleHeroSlide();},5200);}
+function scheduleHeroSlide(){stopHeroSlideshow();if(entries.length<2||document.hidden)return;heroTimer=setTimeout(()=>{setHeroSlide(heroIndex+1);scheduleHeroSlide();},5200);}
 function setHeroSlide(index,animate=true){
   if(!entries.length)return;
   heroIndex=(index+entries.length)%entries.length;
@@ -70,40 +80,102 @@ function setHeroSlide(index,animate=true){
   const update=()=>{image.src=entry.image;image.alt=`${field(entry,"city")}, ${field(entry,"country")}`;document.getElementById("hero-current").textContent=ordinal(heroIndex+1);document.getElementById("hero-caption").textContent=`${field(entry,"city")}, ${field(entry,"country")}`;photo.setAttribute("aria-label",language==="tr"?`${field(entry,"city")} gezi hikâyesini aç`:`Open the ${field(entry,"city")} travel story`);photo.dataset.entry=entry.id;photo.classList.remove("is-changing");};
   if(animate){clearTimeout(heroTransition);photo.classList.add("is-changing");heroTransition=setTimeout(update,180);}else update();
 }
-function openHeroEntry(){const id=entries[heroIndex]?.id;if(!id)return;stopHeroSlideshow();document.getElementById("journeys").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>openDetail(id),650);}
+function openStoryInPlace(id){const entry=entries.find(item=>item.id===id);if(!entry)return;stopHeroSlideshow();const returnScrollY=window.scrollY;history.replaceState({...history.state,triporaScrollY:returnScrollY},"",location.href);history.pushState({triporaStory:true,entryId:id,returnScrollY},"",storyPath(entry));openDetail(id);}
+function openHeroEntry(){const entry=entries[heroIndex];if(entry)openStoryInPlace(entry.id);}
 function rotateCompassOnScroll(){
   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||lilyFrame)return;
   lilyFrame=requestAnimationFrame(()=>{document.documentElement.style.setProperty("--lily-angle",`${window.scrollY*.11}deg`);lilyFrame=0;});
 }
 
+const WORLD_ATLAS_URL="https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";function countryKey(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();}
+const COUNTRY_ALIASES={"bosnia and herz.":"bosnia and herzegovina","macedonia":"north macedonia","türkiye":"turkey","turkiye":"turkey","kuzey makedonya":"north macedonia","bosna hersek":"bosnia and herzegovina","bosna-hersek":"bosnia and herzegovina","cezayir":"algeria","fas":"morocco","arnavutluk":"albania","kosova":"kosovo","karadag":"montenegro","romanya":"romania","slovakya":"slovakia","avusturya":"austria","italya":"italy","finlandiya":"finland","fransa":"france","almanya":"germany","norvec":"norway","polonya":"poland","belcika":"belgium","yunanistan":"greece","endonezya":"indonesia","japonya":"japan"};
+let worldTopology=null,worldMapPromise=null,worldMapTools=null,zoomBehavior=null,zoomSelection=null;let mapZoom=1,mapZoomTarget=1,mapZoomFrame=0;
+function normalizedCountryName(value){const key=countryKey(value);return COUNTRY_ALIASES[key]||key;}
+function entriesForCountry(country){return entries.filter(entry=>normalizedCountryName(entry.countryEn||entry.country)===normalizedCountryName(country)||normalizedCountryName(entry.country)===normalizedCountryName(country));}
+function selectCountry(country){activeCountry=activeCountry&&normalizedCountryName(activeCountry)===normalizedCountryName(country)?"":country;activeRegion="Tümü";const search=document.getElementById("search-input");if(search)search.value="";renderPublic();if(activeCountry)document.getElementById("journeys")?.scrollIntoView({behavior:"smooth",block:"start"});}
+function updateMapZoomControls(){const level=document.getElementById("map-zoom-level"),stage=document.getElementById("country-map-stage");if(level)level.textContent=Math.round(mapZoom*100)+"%";if(stage)stage.classList.toggle("is-zoomed",mapZoom>1.01);const zoomIn=document.querySelector("[data-action=map-zoom-in]"),zoomOut=document.querySelector("[data-action=map-zoom-out]"),reset=document.querySelector("[data-action=map-zoom-reset]");if(zoomIn)zoomIn.disabled=mapZoomTarget>=3.2;if(zoomOut)zoomOut.disabled=mapZoomTarget<=1;if(reset)reset.disabled=mapZoomTarget===1;}
+function setMapZoom(next){const svg=document.getElementById("world-map");if(!svg||!zoomBehavior||!zoomSelection)return;mapZoomTarget=Math.max(1,Math.min(3.2,Number(next.toFixed(2))));cancelAnimationFrame(mapZoomFrame);const start=worldMapTools.zoomTransform(svg).k,delta=mapZoomTarget-start,started=performance.now(),duration=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:380;function frame(now){const progress=duration?Math.min(1,(now-started)/duration):1;const eased=1-Math.pow(1-progress,3),scale=start+delta*eased;zoomSelection.call(zoomBehavior.scaleTo,scale,[500,250]);mapZoom=scale;updateMapZoomControls();if(progress<1)mapZoomFrame=requestAnimationFrame(frame);else{mapZoom=mapZoomTarget;mapZoomFrame=0;updateMapZoomControls();}}mapZoomFrame=requestAnimationFrame(frame);}
+function drawWorldMap(){
+  const group=document.getElementById("country-map-features");if(!group||!worldTopology||!worldMapTools)return;
+  const countries=new Map();entries.forEach(entry=>{if(!entry.country)return;const key=normalizedCountryName(entry.countryEn||entry.country);const current=countries.get(key)||{name:entry.country,nameEn:entry.countryEn||""};if(!current.nameEn&&entry.countryEn)current.nameEn=entry.countryEn;countries.set(key,current);});
+  const collection=worldMapTools.feature(worldTopology,worldTopology.objects.countries);
+  const geometries=collection.features.filter(feature=>feature.properties?.name!=="Antarctica");
+  const projection=worldMapTools.geoNaturalEarth1().fitExtent([[10,14],[990,486]],{type:"FeatureCollection",features:geometries});
+  const pathGenerator=worldMapTools.geoPath(projection);
+  group.innerHTML=geometries.map(geometry=>{const name=geometry.properties?.name||"";const key=normalizedCountryName(name);const visited=countries.get(key);const count=visited?entriesForCountry(visited.name).length:0;const label=language==="en"?(visited?.nameEn||name):(visited?.name||name);const tone=[...key].reduce((sum,char)=>sum+char.charCodeAt(0),0)%6;const tooltip=label+(count?" · "+count+" "+(language==="en"?"stories":"hikâye"):"");const d=pathGenerator(geometry)||"";const points=[...d.matchAll(/[ML](-?[0-9.]+),(-?[0-9.]+)/g)].map(match=>({command:d[match.index],x:Number(match[1])}));const seam=points.some((point,index)=>point.command==="L"&&index>0&&Math.abs(point.x-points[index-1].x)>480);return '<path class="map-country map-tone-'+tone+' '+(seam?"has-seam ":"")+(visited?"is-visited ":"")+(activeCountry&&normalizedCountryName(activeCountry)===key?"is-selected":"")+'" d="'+d+'" data-world-country="'+escapeHtml(name)+'" tabindex="0" role="button" aria-label="'+escapeHtml(label)+(count?", "+count+" "+(language==="en"?"stories":"hikâye"):"")+'" aria-pressed="'+Boolean(activeCountry&&normalizedCountryName(activeCountry)===key)+'" fill-rule="evenodd"><title>'+escapeHtml(tooltip)+'</title></path>';}).join("");
+  group.querySelectorAll(".map-country").forEach(path=>{const activate=event=>{const found=[...countries.values()].find(place=>normalizedCountryName(place.nameEn||place.name)===normalizedCountryName(path.dataset.worldCountry));selectCountry(found?found.name:path.dataset.worldCountry);};path.addEventListener("click",activate);path.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();activate();}});});
+}
+function ensureWorldMap(){
+  if(worldTopology&&worldMapTools){drawWorldMap();return;}if(worldMapPromise)return;
+  const status=document.getElementById("map-selection");
+  worldMapPromise=Promise.all([
+    fetch(WORLD_ATLAS_URL).then(response=>{if(!response.ok)throw new Error("World map unavailable");return response.json();}),
+    import("https://cdn.jsdelivr.net/npm/d3@7/+esm"),
+    import("https://cdn.jsdelivr.net/npm/topojson-client@3/+esm")
+  ]).then(([topology,d3,topojson])=>{worldTopology=topology;worldMapTools={feature:topojson.feature,geoNaturalEarth1:d3.geoNaturalEarth1,geoPath:d3.geoPath,zoom:d3.zoom,zoomTransform:d3.zoomTransform,select:d3.select};worldMapPromise=null;const svg=document.getElementById("world-map"),group=document.getElementById("country-map-features"),stage=document.getElementById("country-map-stage");zoomBehavior=worldMapTools.zoom().scaleExtent([1,3.2]).translateExtent([[0,0],[1000,500]]).on("start",event=>{if(["mousedown","touchstart"].includes(event.sourceEvent?.type))stage?.classList.add("is-panning");}).on("zoom",event=>{if(group)group.setAttribute("transform",event.transform);mapZoom=event.transform.k;if(event.sourceEvent)mapZoomTarget=mapZoom;updateMapZoomControls();}).on("end",event=>{if(event.sourceEvent){mapZoomTarget=mapZoom;stage?.classList.remove("is-panning");updateMapZoomControls();}});zoomSelection=worldMapTools.select(svg);zoomSelection.call(zoomBehavior).on("wheel.zoom",null);drawWorldMap();}).catch(()=>{worldMapPromise=null;if(status)status.textContent=language==="en"?"The detailed map could not load; choose a country below.":"Ayrıntılı harita yüklenemedi; aşağıdaki ülke adlarından seçebilirsin.";});
+}function renderCountryMap(){
+  const list=document.getElementById("map-country-list");if(!list)return;
+  const countries=new Map();entries.forEach(entry=>{const name=String(entry.country||"").trim();if(!name)return;const key=countryKey(name);const current=countries.get(key)||{name,nameEn:entry.countryEn||""};if(!current.nameEn&&entry.countryEn)current.nameEn=entry.countryEn;countries.set(key,current);});
+  const places=[...countries.values()].sort((a,b)=>(language==="en"?(a.nameEn||a.name):a.name).localeCompare(language==="en"?(b.nameEn||b.name):b.name,language==="en"?"en":"tr"));
+  list.innerHTML=places.map(place=>{const label=language==="en"?(place.nameEn||place.name):place.name;const selected=Boolean(activeCountry&&normalizedCountryName(activeCountry)===normalizedCountryName(place.nameEn||place.name));return '<button class="map-country-chip '+(selected?"is-selected":"")+'" type="button" data-country="'+escapeHtml(place.name)+'" aria-pressed="'+selected+'">'+escapeHtml(label)+'</button>';}).join("");
+  const selected=document.getElementById("map-selection");if(selected){const place=places.find(item=>activeCountry&&normalizedCountryName(activeCountry)===normalizedCountryName(item.nameEn||item.name));selected.textContent=activeCountry?(place?(language==="en"?"Showing stories from "+(place.nameEn||place.name):place.name+" hikâyeleri gösteriliyor"):(language==="en"?"No stories from "+activeCountry+" yet.":activeCountry+" için henüz hikâye yok.")):"";}
+  list.querySelectorAll("[data-country]").forEach(button=>button.addEventListener("click",()=>selectCountry(button.dataset.country)));
+  ensureWorldMap();
+}function renderCountryDirectory(){
+  const root=document.getElementById("country-directory");
+  if(!root)return;
+  const countries=new Map();
+  entries.forEach(entry=>{
+    const name=String(entry.country||"").trim();
+    if(!name)return;
+    const key=name.toLocaleLowerCase("tr-TR");
+    const current=countries.get(key)||{name,nameEn:""};
+    if(!current.nameEn&&entry.countryEn)current.nameEn=String(entry.countryEn).trim();
+    countries.set(key,current);
+  });
+  const places=[...countries.values()].sort((a,b)=>(a.nameEn||a.name).localeCompare(b.nameEn||b.name,language==="en"?"en":"tr"));
+  const count=places.length;
+  const title=language==="en"?"Countries visited":"Gezilen ülkeler";
+  const countLabel=language==="en"?`${count} ${count===1?"country":"countries"}`:`${count} ülke`;
+  const names=places.map(place=>language==="en"?(place.nameEn||place.name):place.name);
+  const intro=language==="en"
+    ? `Tripora features travel stories from ${count} ${count===1?"country":"countries"}: ${names.join(", ")}.`
+    : `Tripora gezi günlüğünde ${count} ülkeden hikâyeler var: ${names.join(", ")}.`;
+  const list=places.map(place=>{
+    const primary=language==="en"?(place.nameEn||place.name):place.name;
+    const secondary=language==="en"?place.name:place.nameEn;
+    return `<li><span>${escapeHtml(primary)}</span>${secondary&&secondary.toLocaleLowerCase("tr-TR")!==primary.toLocaleLowerCase("tr-TR")?` <span class="country-index-secondary">(${escapeHtml(secondary)})</span>`:""}</li>`;
+  }).join("");
+  root.innerHTML=`<details class="country-directory"><summary><span>${title}</span><strong>${escapeHtml(countLabel)}</strong></summary><p>${escapeHtml(intro)}</p><ul>${list}</ul></details>`;
+}
 function renderPublic(){
   document.getElementById("country-count").textContent=ordinal(uniqueCount("country"));
   document.getElementById("memory-count").textContent=ordinal(entries.length);
   document.getElementById("continent-count").textContent=ordinal(uniqueCount("continent"));
   document.getElementById("hero-total").textContent=ordinal(entries.length||0);
+  renderCountryDirectory();
+  renderCountryMap();
   if(entries.length){document.querySelector(".hero-slide-controls").hidden=false;heroIndex=heroIndex%entries.length;setHeroSlide(heroIndex,false);scheduleHeroSlide();}
   else{document.getElementById("hero-image").removeAttribute("src");document.getElementById("hero-caption").textContent=copy("newPage");document.querySelector(".hero-slide-controls").hidden=true;}
   const tabs=document.getElementById("filter-tabs");
   tabs.innerHTML=REGIONS.map(region=>`<button class="filter-tab ${activeRegion===region?"active":""}" data-region="${region}">${regionName(region)}</button>`).join("");
-  tabs.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{activeRegion=button.dataset.region;renderPublic();}));
+  tabs.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{activeRegion=button.dataset.region;activeCountry="";renderPublic();}));
   renderCards();
 }
 function renderCards(){
   const search=document.getElementById("search-input").value.trim().toLocaleLowerCase("tr-TR");
   const filtered=entries.filter(entry=>{
-    const matchesRegion=activeRegion==="Tümü"||entry.continent===activeRegion;
+    const matchesRegion=(activeRegion==="Tümü"||entry.continent===activeRegion)&&(!activeCountry||entriesForCountry(activeCountry).includes(entry));
     const haystack=[entry.country,entry.city,entry.title,entry.excerpt,entry.story,entry.titleEn,entry.excerptEn,entry.storyEn].join(" ").toLocaleLowerCase(language==="en"?"en-US":"tr-TR");
     return matchesRegion&&(!search||haystack.includes(search));
   });
   const grid=document.getElementById("journey-grid");
   if(!filtered.length){grid.innerHTML=`<div class="grid-empty"><div class="empty-symbol">⌕</div><h3>${copy("emptyTitle")}</h3><p>${copy("emptyText")}</p></div>`;return;}
-  grid.innerHTML=filtered.map((entry,i)=>`<article class="journey-card" tabindex="0" role="button" aria-label="${escapeHtml(entry.city)} ${language==="tr"?"gezi notunu aç":"open travel story"}" data-entry="${escapeHtml(entry.id)}">
+  grid.innerHTML=filtered.map((entry,i)=>`<a class="journey-card" href="${storyPath(entry)}" aria-label="${escapeHtml(entry.city)} ${language==="tr"?"gezi hikâyesini oku":"read travel story about"}">
     <div class="card-image"><img src="${escapeHtml(entry.image)}" alt="${escapeHtml(field(entry,"city"))}, ${escapeHtml(field(entry,"country"))}" loading="lazy"><span class="card-index">${ordinal(i+1)} <span style="color:#aaa">/ ${ordinal(filtered.length)}</span></span><span class="card-region">${escapeHtml(regionName(entry.continent||""))}</span></div>
     <div class="card-body"><div class="card-meta"><span>${escapeHtml(field(entry,"country"))}</span><span class="meta-dot"></span><span>${formatDate(entry.date)}</span></div><div class="card-title-row"><h3 class="card-title">${escapeHtml(field(entry,"title")||field(entry,"city"))}</h3><span class="card-arrow">↗</span></div><p class="card-excerpt">${escapeHtml(field(entry,"excerpt")||field(entry,"story"))}</p><div class="card-read">${copy("read")} <span>→</span></div></div>
-  </article>`).join("");
-  observeReveals(grid.querySelectorAll(".journey-card"));
-  grid.querySelectorAll(".journey-card").forEach(card=>{card.addEventListener("click",()=>openDetail(card.dataset.entry));card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openDetail(card.dataset.entry);}});});
-}
+  </a>`).join("");
+  observeReveals(grid.querySelectorAll(".journey-card"));}
 async function submitContact(event){
   event.preventDefault();const form=event.currentTarget,status=document.getElementById("contact-status"),button=form.querySelector("button[type=submit]");status.textContent="";status.className="contact-status";button.disabled=true;
   const values=Object.fromEntries(new FormData(form).entries());
@@ -112,15 +184,17 @@ async function submitContact(event){
   finally{button.disabled=false;}
 }
 function openDetail(id){
+  stopHeroSlideshow();
   const entry=entries.find(x=>x.id===id);if(!entry)return;
   const modal=document.getElementById("detail-modal");
-  const instagramUrl=validInstagramPostUrl(entry.instagramUrl)?entry.instagramUrl:"";
+  const instagramUrl=validInstagramPostUrl(entry.instagramUrl);
   modal.innerHTML=`<article class="detail-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(field(entry,"city"))} ${language==="tr"?"gezi hikâyesi":"travel story"}"><button class="detail-close" aria-label="${language==="tr"?"Kapat":"Close"}">×</button><div class="detail-image" style="background-image:url('${escapeHtml(entry.image)}')"></div><div class="detail-copy"><div class="detail-meta">${escapeHtml(regionName(entry.continent||""))} &nbsp;·&nbsp; ${escapeHtml(field(entry,"country"))} &nbsp;·&nbsp; ${formatDate(entry.date)}</div><h2>${escapeHtml(field(entry,"title")||field(entry,"city"))}</h2><h3>${escapeHtml(field(entry,"city"))}, ${escapeHtml(field(entry,"country"))}</h3><p>${escapeHtml(field(entry,"story")||field(entry,"excerpt"))}</p>${instagramUrl?`<a class="detail-instagram" href="${escapeHtml(instagramUrl)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◎</span> ${copy("instagramPost")} <span aria-hidden="true">↗</span></a>`:""}<div class="detail-signoff">${copy("storyLabel")}</div></div></article>`;
   modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
   modal.querySelector(".detail-close").addEventListener("click",closeDetail);
   modal.addEventListener("click",event=>{if(event.target===modal)closeDetail();},{once:true});
 }
-function closeDetail(){const modal=document.getElementById("detail-modal");modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";}
+function hideDetail(){const modal=document.getElementById("detail-modal");modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";scheduleHeroSlide();}
+function closeDetail(){const modal=document.getElementById("detail-modal");if(!modal.classList.contains("open"))return;if(history.state?.triporaStory){history.back();return;}if(/^\/journeys\//.test(location.pathname))history.replaceState({triporaScrollY:0},"","/#journeys");hideDetail();}
 function showToast(message){const toast=document.getElementById("toast");toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2500);}
 function goPublic(){location.hash="home";renderPublic();}
 function openAdmin(){location.hash="admin";renderAdminRoute();}
@@ -175,22 +249,38 @@ async function saveEntry(event){
   event.preventDefault();const error=document.getElementById("entry-error");error.textContent="";
   const previous=editingId?entries.find(x=>x.id===editingId):null;
   const image=uploadedImage||previous?.image;if(!image){error.textContent="Bir fotoğraf ekleyerek gezi notunu tamamla.";return;}
-  const entry={country:document.getElementById("entry-country").value.trim(),city:document.getElementById("entry-city").value.trim(),continent:document.getElementById("entry-continent").value,date:document.getElementById("entry-date").value,title:document.getElementById("entry-title").value.trim(),excerpt:document.getElementById("entry-excerpt").value.trim(),story:document.getElementById("entry-story").value.trim(),countryEn:document.getElementById("entry-country-en").value.trim(),cityEn:document.getElementById("entry-city-en").value.trim(),titleEn:document.getElementById("entry-title-en").value.trim(),excerptEn:document.getElementById("entry-excerpt-en").value.trim(),storyEn:document.getElementById("entry-story-en").value.trim(),instagramUrl:document.getElementById("entry-instagram-url").value.trim(),imageData:uploadedImage||null};
+  const instagramUrl=document.getElementById("entry-instagram-url").value.trim();if(instagramUrl&&!validInstagramPostUrl(instagramUrl)){error.textContent="Instagram gönderisinin tam bağlantısını yapıştır (instagram.com/p/... veya /reel/... ).";return;}
+  const entry={country:document.getElementById("entry-country").value.trim(),city:document.getElementById("entry-city").value.trim(),continent:document.getElementById("entry-continent").value,date:document.getElementById("entry-date").value,title:document.getElementById("entry-title").value.trim(),excerpt:document.getElementById("entry-excerpt").value.trim(),story:document.getElementById("entry-story").value.trim(),countryEn:document.getElementById("entry-country-en").value.trim(),cityEn:document.getElementById("entry-city-en").value.trim(),titleEn:document.getElementById("entry-title-en").value.trim(),excerptEn:document.getElementById("entry-excerpt-en").value.trim(),storyEn:document.getElementById("entry-story-en").value.trim(),instagramUrl:instagramUrl||"",imageData:uploadedImage||null};
   try{const response=await fetch(previous?`/api/entries/${encodeURIComponent(previous.id)}`:"/api/entries",{method:previous?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(entry)});const result=await response.json();if(!response.ok)throw new Error(result.error||"Gezi notu kaydedilemedi.");await loadEntries();renderDashboard();renderPublic();showToast(previous?"Gezi notu güncellendi.":"Yeni gezi notu eklendi.");}
   catch(reason){error.textContent=reason.message||"Sunucuda yeterli alan olmayabilir. Daha küçük bir fotoğraf seç.";}
 }
 async function deleteEntry(id){const entry=entries.find(x=>x.id===id);if(!entry||!confirm(`“${entry.title||entry.city}” notunu silmek istiyor musun?`))return;try{const response=await fetch(`/api/entries/${encodeURIComponent(id)}`,{method:"DELETE"});if(!response.ok)throw new Error("Gezi notu silinemedi.");await loadEntries();renderDashboard();renderPublic();showToast("Gezi notu silindi.");}catch(error){showToast(error.message);}}
 function showPublic(){document.getElementById("admin-view").hidden=true;document.getElementById("public-view").hidden=false;renderPublic();window.scrollTo(0,0);}
 async function logout(){await fetch("/api/logout",{method:"POST"});adminAuthenticated=false;renderLogin();showToast("Güvenli çıkış yapıldı.");}
-function handleAction(event){const action=event.target.closest("[data-action]")?.dataset.action;if(!action)return;if(action==="reload-home"){event.preventDefault();location.hash="home";location.reload();return;}if(action==="open-admin")openAdmin();else if(action==="public")showPublic();else if(action==="new")renderEntryForm();else if(action==="dashboard")renderDashboard();else if(action==="inbox")renderInbox();else if(action==="logout")logout();else if(action==="menu"){const nav=document.querySelector(".main-nav");const open=nav.classList.toggle("open");event.target.closest("[data-action=menu]").setAttribute("aria-expanded",String(open));}else if(action==="theme"){darkMode=!darkMode;localStorage.setItem("tripora-theme",darkMode?"dark":"light");applyTheme();}else if(action==="hero-prev"){setHeroSlide(heroIndex-1);scheduleHeroSlide();}else if(action==="hero-next"){setHeroSlide(heroIndex+1);scheduleHeroSlide();}else if(action==="hero-open")openHeroEntry();}
+function handleAction(event){const action=event.target.closest("[data-action]")?.dataset.action;if(!action)return;if(action==="reload-home"){event.preventDefault();location.hash="home";location.reload();return;}if(action==="open-admin")openAdmin();else if(action==="public")showPublic();else if(action==="new")renderEntryForm();else if(action==="dashboard")renderDashboard();else if(action==="inbox")renderInbox();else if(action==="logout")logout();else if(action==="menu"){const nav=document.querySelector(".main-nav");const open=nav.classList.toggle("open");event.target.closest("[data-action=menu]").setAttribute("aria-expanded",String(open));updateMenuLabel(open);}else if(action==="theme"){darkMode=!darkMode;localStorage.setItem("tripora-theme",darkMode?"dark":"light");applyTheme();}else if(action==="hero-prev"){setHeroSlide(heroIndex-1);scheduleHeroSlide();}else if(action==="hero-next"){setHeroSlide(heroIndex+1);scheduleHeroSlide();}else if(action==="hero-open")openHeroEntry();else if(action==="map-zoom-in")setMapZoom(mapZoomTarget+.5);else if(action==="map-zoom-out")setMapZoom(mapZoomTarget-.5);else if(action==="map-zoom-reset")setMapZoom(1);}
 
+document.addEventListener("click",event=>{const link=event.target.closest("a.journey-card");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target==="_blank")return;const id=decodeURIComponent(new URL(link.href).pathname.split("/")[2]||"");if(!entries.some(entry=>entry.id===id))return;event.preventDefault();openStoryInPlace(id);});
+window.addEventListener("popstate",event=>{if(event.state?.triporaStory){openDetail(event.state.entryId);return;}const modal=document.getElementById("detail-modal");if(modal?.classList.contains("open"))hideDetail();if(Number.isFinite(event.state?.triporaScrollY))requestAnimationFrame(()=>window.scrollTo(0,event.state.triporaScrollY));});
 document.addEventListener("click",handleAction);
 document.getElementById("language-switch").addEventListener("click",()=>{language=language==="tr"?"en":"tr";localStorage.setItem("tripora-language",language);applyLanguage();renderPublic();});
 document.getElementById("search-input").addEventListener("input",renderCards);
 document.getElementById("contact-form").addEventListener("submit",submitContact);
 document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeDetail();if(location.hash==="#admin")showPublic();}if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){event.preventDefault();if(!document.getElementById("public-view").hidden)document.getElementById("search-input").focus();}});
 window.addEventListener("scroll",rotateCompassOnScroll,{passive:true});
-applyLanguage();rotateCompassOnScroll();
+applyLanguage();updateMapZoomControls();rotateCompassOnScroll();
 const heroPhoto=document.getElementById("hero-photo");heroPhoto.addEventListener("mouseenter",stopHeroSlideshow);heroPhoto.addEventListener("mouseleave",scheduleHeroSlide);document.addEventListener("visibilitychange",()=>document.hidden?stopHeroSlideshow():scheduleHeroSlide());
-window.addEventListener("hashchange",()=>{if(location.hash==="#admin")renderAdminRoute();else if(!document.getElementById("admin-view").hidden)showPublic();});
-loadEntries().then(()=>{renderPublic();setupScrollReveals();if(location.hash==="#admin")renderAdminRoute();});
+window.addEventListener("hashchange",()=>{const nav=document.querySelector(".main-nav");if(nav?.classList.contains("open")){nav.classList.remove("open");document.querySelector(".menu-toggle")?.setAttribute("aria-expanded","false");updateMenuLabel(false);}if(location.hash==="#admin")renderAdminRoute();else if(!document.getElementById("admin-view").hidden)showPublic();});
+loadEntries().then(()=>{renderPublic();setupScrollReveals();if(location.hash==="#admin")renderAdminRoute();const storyRoute=location.pathname.match(/^\/journeys\/([^/]+)/);if(storyRoute){try{openDetail(decodeURIComponent(storyRoute[1]));}catch{}}});
+
+
+
+
+
+
+
+
+
+
+
+
+
