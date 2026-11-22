@@ -39,8 +39,8 @@ export default async (request) => {
     return new Response(request.method === "HEAD" ? null : xml, { status: 200, headers: {
       "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff",
     }});
-  } catch {
-    return new Response("Sitemap is temporarily unavailable.", { status: 503, headers: { "content-type": "text/plain; charset=utf-8", "retry-after": "60" } });
+  } catch (error) {
+    return new Response(`Sitemap debug: ${error?.message || String(error)}`, { status: 503, headers: { "content-type": "text/plain; charset=utf-8", "retry-after": "60" } });
   }
 };
 
