@@ -1,4 +1,4 @@
-# Tripora
+# Tripiva
 
 Japon esintili global gezi günlüğü: ziyaretçi sayfası, Türkçe/İngilizce dil seçimi, yönetici girişi ve sunucuda saklanan yolculuk kayıtları.
 

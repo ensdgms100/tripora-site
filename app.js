@@ -11,7 +11,7 @@ function copy(key){return COPY[language][key];}
 function applyTheme(){document.body.classList.toggle("theme-dark",darkMode);const button=document.querySelector(".nav-theme-toggle");if(button){button.setAttribute("aria-pressed",String(darkMode));button.querySelector("[data-i18n]").textContent=copy(darkMode?"themeLight":"themeDark");button.querySelector(".theme-toggle-icon").textContent=darkMode?"☀":"☾";}}
 function updateMenuLabel(open=document.querySelector(".main-nav")?.classList.contains("open")){const button=document.querySelector(".menu-toggle");if(button)button.setAttribute("aria-label",language==="en"?(open?"Close menu":"Open menu"):(open?"Menüyü kapat":"Menüyü aç"));}
 function applyLanguage(){
-  document.documentElement.lang=language;document.title=language==="en"?"Tripora — A world of stories":"Tripora — Dünyadan hikâyeler";
+  document.documentElement.lang=language;document.title=language==="en"?"Tripiva — A world of stories":"Tripiva — Dünyadan hikâyeler";
   document.querySelectorAll("[data-i18n]").forEach(node=>{const value=COPY[language][node.dataset.i18n];if(value!==undefined)node.innerHTML=value;});
   const toggle=document.getElementById("language-switch");if(toggle){toggle.innerHTML=`${language==="tr"?"EN":"TR"} <span>↗</span>`;toggle.setAttribute("aria-label",language==="tr"?"Switch language to English":"Dili Türkçe yap");}
   const search=document.getElementById("search-input");if(search){search.placeholder=copy("search");search.setAttribute("aria-label",copy("searchAria"));}
@@ -139,8 +139,8 @@ function ensureWorldMap(){
   const countLabel=language==="en"?`${count} ${count===1?"country":"countries"}`:`${count} ülke`;
   const names=places.map(place=>language==="en"?(place.nameEn||place.name):place.name);
   const intro=language==="en"
-    ? `Tripora features travel stories from ${count} ${count===1?"country":"countries"}: ${names.join(", ")}.`
-    : `Tripora gezi günlüğünde ${count} ülkeden hikâyeler var: ${names.join(", ")}.`;
+    ? `Tripiva features travel stories from ${count} ${count===1?"country":"countries"}: ${names.join(", ")}.`
+    : `Tripiva gezi günlüğünde ${count} ülkeden hikâyeler var: ${names.join(", ")}.`;
   const list=places.map(place=>{
     const primary=language==="en"?(place.nameEn||place.name):place.name;
     const secondary=language==="en"?place.name:place.nameEn;
@@ -228,7 +228,7 @@ async function renderInbox(selectedId=null){
   const dateText=value=>new Intl.DateTimeFormat(language==="en"?"en-US":"tr-TR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
   list.innerHTML=messages.map(message=>`<button type="button" class="inbox-message ${!message.read?"is-unread":""} ${selectedId===message.id?"is-selected":""}" data-message-id="${escapeHtml(message.id)}"><span class="inbox-message-top"><strong>${escapeHtml(message.name)}</strong><time>${escapeHtml(dateText(message.createdAt))}</time></span><span class="inbox-message-email">${escapeHtml(message.email)}</span><span class="inbox-message-preview">${escapeHtml(message.message)}</span></button>`).join("");
   const selected=messages.find(message=>message.id===selectedId)||messages[0];
-  detail.innerHTML=`<div class="inbox-detail-meta">${escapeHtml(dateText(selected.createdAt))}${selected.read?"":" · YENİ MESAJ"}</div><h2>${escapeHtml(selected.name)}</h2><a class="inbox-email" href="mailto:${encodeURIComponent(selected.email)}">${escapeHtml(selected.email)} ↗</a><p class="inbox-message-body">${escapeHtml(selected.message).replace(/\n/g,"<br>")}</p><a class="button button-dark inbox-reply" href="mailto:${encodeURIComponent(selected.email)}?subject=${encodeURIComponent("Tripora hakkında")}"><span>Cevapla</span><span>↗</span></a>`;
+  detail.innerHTML=`<div class="inbox-detail-meta">${escapeHtml(dateText(selected.createdAt))}${selected.read?"":" · YENİ MESAJ"}</div><h2>${escapeHtml(selected.name)}</h2><a class="inbox-email" href="mailto:${encodeURIComponent(selected.email)}">${escapeHtml(selected.email)} ↗</a><p class="inbox-message-body">${escapeHtml(selected.message).replace(/\n/g,"<br>")}</p><a class="button button-dark inbox-reply" href="mailto:${encodeURIComponent(selected.email)}?subject=${encodeURIComponent("Tripiva hakkında")}"><span>Cevapla</span><span>↗</span></a>`;
   list.querySelectorAll("[data-message-id]").forEach(button=>button.addEventListener("click",async()=>{const id=button.dataset.messageId;const message=messages.find(item=>item.id===id);if(message&&!message.read){await fetch(`/api/messages/${encodeURIComponent(id)}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({read:true})});}renderInbox(id);}));
 }
 function renderEntryForm(id=null){

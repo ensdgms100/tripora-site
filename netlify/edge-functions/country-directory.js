@@ -31,8 +31,8 @@ function countryMarkup(entries, language) {
   const title = language === "tr" ? "Gezilen ülkeler" : "Countries visited";
   const names = places.map((place) => language === "tr" ? place.name : (place.nameEn || place.name));
   const intro = language === "tr"
-    ? `Tripora gezi günlüğünde ${count} ülkeden hikâyeler var: ${names.join(", ")}.`
-    : `Tripora features travel stories from ${count} ${count === 1 ? "country" : "countries"}: ${names.join(", ")}.`;
+    ? `Tripiva gezi günlüğünde ${count} ülkeden hikâyeler var: ${names.join(", ")}.`
+    : `Tripiva features travel stories from ${count} ${count === 1 ? "country" : "countries"}: ${names.join(", ")}.`;
   const items = places.map((place) => {
     const primary = language === "tr" ? place.name : (place.nameEn || place.name);
     const secondary = language === "tr" ? place.nameEn : place.name;
@@ -43,7 +43,7 @@ function countryMarkup(entries, language) {
 
   return {
     count,
-    description: `Tripora travel journal: stories and photographs from ${count} ${count === 1 ? "country" : "countries"} — ${places.map((place) => place.nameEn || place.name).join(", ")}.`,
+    description: `Tripiva travel journal: stories and photographs from ${count} ${count === 1 ? "country" : "countries"} — ${places.map((place) => place.nameEn || place.name).join(", ")}.`,
     html: `<details class="country-directory"><summary><span>${title}</span><strong>${escapeHtml(countLabel)}</strong></summary><p>${escapeHtml(intro)}</p><ul>${items}</ul><details class="story-directory"><summary>${language === "tr" ? "Gezi hikâyelerini aç" : "Browse travel stories"}</summary><ul>${entries.map((entry) => { const storyTitle = language === "en" ? (entry.titleEn || entry.title || entry.cityEn || entry.city) : (entry.title || entry.city); return `<li><a href="/journeys/${encodeURIComponent(entry.id)}/${storySlug(entry)}">${escapeHtml(storyTitle)}</a></li>`; }).join("")}</ul></details></details>`,
   };
 }
