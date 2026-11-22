@@ -5,7 +5,11 @@ function escapeHtml(value = "") {
 }
 
 function storySlug(entry) {
-  return String(entry.titleEn || entry.title || entry.cityEn || entry.city || entry.id).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 72) || entry.id;
+  const source = [entry.cityEn || entry.city, entry.countryEn || entry.country, entry.titleEn || entry.title].filter(Boolean).join(" ") || entry.id;
+  let hash = 2166136261;
+  for (const char of String(entry.id || "")) { hash ^= char.charCodeAt(0); hash = Math.imul(hash, 16777619); }
+  const suffix = (hash >>> 0).toString(36).padStart(7, "0").slice(-7);
+  return `${String(source).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 96) || "travel-story"}-${suffix}`;
 }
 
 function uniqueValues(values) {
@@ -44,7 +48,7 @@ function countryMarkup(entries, language) {
   return {
     count,
     description: `Tripiva travel journal: stories and photographs from ${count} ${count === 1 ? "country" : "countries"} — ${places.map((place) => place.nameEn || place.name).join(", ")}.`,
-    html: `<details class="country-directory"><summary><span>${title}</span><strong>${escapeHtml(countLabel)}</strong></summary><p>${escapeHtml(intro)}</p><ul>${items}</ul><details class="story-directory"><summary>${language === "tr" ? "Gezi hikâyelerini aç" : "Browse travel stories"}</summary><ul>${entries.map((entry) => { const storyTitle = language === "en" ? (entry.titleEn || entry.title || entry.cityEn || entry.city) : (entry.title || entry.city); return `<li><a href="/journeys/${encodeURIComponent(entry.id)}/${storySlug(entry)}">${escapeHtml(storyTitle)}</a></li>`; }).join("")}</ul></details></details>`,
+    html: `<details class="country-directory"><summary><span>${title}</span><strong>${escapeHtml(countLabel)}</strong></summary><p>${escapeHtml(intro)}</p><ul>${items}</ul><details class="story-directory"><summary>${language === "tr" ? "Gezi hikâyelerini aç" : "Browse travel stories"}</summary><ul>${entries.map((entry) => { const storyTitle = language === "en" ? (entry.titleEn || entry.title || entry.cityEn || entry.city) : (entry.title || entry.city); return `<li><a href="/journeys/${storySlug(entry)}">${escapeHtml(storyTitle)}</a></li>`; }).join("")}</ul></details></details>`,
   };
 }
 
@@ -83,4 +87,5 @@ export default async (request, context) => {
 };
 
 export const config = { path: "/" };
+
 

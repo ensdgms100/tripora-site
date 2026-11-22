@@ -1,7 +1,11 @@
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const storySlug = (entry) => String(entry.titleEn || entry.title || entry.cityEn || entry.city || entry.id)
-  .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
-  .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 72) || entry.id;
+const storySlug = (entry) => {
+  const source = [entry.cityEn || entry.city, entry.countryEn || entry.country, entry.titleEn || entry.title].filter(Boolean).join(" ") || "travel story";
+  let hash = 2166136261;
+  for (const char of String(entry.id || "")) { hash ^= char.charCodeAt(0); hash = Math.imul(hash, 16777619); }
+  const suffix = (hash >>> 0).toString(36).padStart(7, "0").slice(-7);
+  return `${String(source).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 96) || "travel-story"}-${suffix}`;
+};
 const translated = (entry, key, language) => language === "en" && entry[`${key}En`] ? entry[`${key}En`] : (entry[key] || "");
 const countryEnglish = { "Türkiye": "Turkey", "İtalya": "Italy", "Yunanistan": "Greece", "Endonezya": "Indonesia", "Japonya": "Japan", "Fas": "Morocco" };
 const cityEnglish = { "Marakeş": "Marrakech", "Kapadokya": "Cappadocia" };
@@ -10,39 +14,52 @@ const paragraphMarkup = (text) => String(text || "").split(/\n+/).map((p) => p.t
 export default async (request) => {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
   const url = new URL(request.url);
-  const id = decodeURIComponent(url.pathname.split("/").filter(Boolean)[1] || "");
-  if (!id) return new Response("Not found", { status: 404 });
+  let requestedPath;
+  try { requestedPath = url.pathname.split("/").filter(Boolean).slice(1).map(decodeURIComponent).join("/"); }
+  catch { return new Response("Not found", { status: 404 }); }
+  if (!requestedPath) return new Response("Not found", { status: 404 });
 
   try {
     const response = await fetch(new URL("/api/entries", url), { headers: { accept: "application/json" } });
     if (!response.ok) throw new Error("entries unavailable");
     const entries = await response.json();
-    const entry = Array.isArray(entries) ? entries.find((item) => String(item.id) === id) : null;
+    const entry = Array.isArray(entries) ? entries.find((item) => String(item.id) === requestedPath.split("/")[0] || storySlug(item) === requestedPath) : null;
     if (!entry) return new Response("<!doctype html><html lang='en'><meta charset='utf-8'><title>Story not found · Tripiva</title><body><h1>Story not found</h1><a href='/'>Back to Tripiva</a></body></html>", { status: 404, headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" } });
 
     const language = url.searchParams.get("lang") === "tr" ? "tr" : "en";
+    const canonicalPath = `/journeys/${storySlug(entry)}`;
+    if (requestedPath !== storySlug(entry)) {
+      const destination = new URL(canonicalPath, url.origin);
+      destination.search = url.search;
+      return Response.redirect(destination.href, 301);
+    }
     const city = translated(entry, "city", language) || (language === "en" ? cityEnglish[entry.city] : "") || entry.city || "";
     const country = translated(entry, "country", language) || (language === "en" ? countryEnglish[entry.country] : "") || entry.country || "";
     const title = translated(entry, "title", language) || city;
     const excerpt = translated(entry, "excerpt", language) || translated(entry, "story", language) || title;
     const story = translated(entry, "story", language) || translated(entry, "excerpt", language) || "";
-    const canonical = `${url.origin}/journeys/${encodeURIComponent(entry.id)}/${storySlug(entry)}`;
+    const englishUrl = `${url.origin}${canonicalPath}`;
+    const turkishUrl = `${englishUrl}?lang=tr`;
+    const hasEnglishVersion = Boolean(entry.titleEn && entry.storyEn);
+    const hasTurkishVersion = Boolean(entry.title && entry.story);
+    const canonical = language === "tr" ? turkishUrl : englishUrl;
     const image = String(entry.image || "");
     const instagram = /^https:\/\/(www\.)?instagram\.com\/(p|reel|tv)\/[A-Za-z0-9_-]+\/?$/.test(entry.instagramUrl || "") ? entry.instagramUrl : "";
     const date = /^\d{4}-\d{2}$/.test(entry.date || "") ? entry.date : "";
     const html = `<!doctype html>
 <html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)} — ${escapeHtml(city)}, ${escapeHtml(country)} | Tripiva</title>
-<meta name="description" content="${escapeHtml(excerpt)}"><link rel="canonical" href="${escapeHtml(canonical)}">
+<meta name="description" content="${escapeHtml(excerpt)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${escapeHtml(canonical)}">
+${hasEnglishVersion && hasTurkishVersion ? `<link rel="alternate" hreflang="en" href="${escapeHtml(englishUrl)}"><link rel="alternate" hreflang="tr" href="${escapeHtml(turkishUrl)}"><link rel="alternate" hreflang="x-default" href="${escapeHtml(englishUrl)}">` : ""}
 <meta property="og:type" content="article"><meta property="og:site_name" content="Tripiva"><meta property="og:title" content="${escapeHtml(title)} — ${escapeHtml(city)}"><meta property="og:description" content="${escapeHtml(excerpt)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta property="og:image" content="${escapeHtml(image)}">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/styles.css">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1589289252083977" crossorigin="anonymous"></script>
-<script type="application/ld+json">${JSON.stringify({ "@context":"https://schema.org", "@type":"BlogPosting", headline:title, description:excerpt, image:image ? [image] : [], inLanguage:language, mainEntityOfPage:canonical }).replace(/</g,"\\u003c")}</script></head>
+<script type="application/ld+json">${JSON.stringify({ "@context":"https://schema.org", "@type":"BlogPosting", headline:title, description:excerpt, image:image ? [image] : [], inLanguage:language, mainEntityOfPage:canonical, isPartOf:{ "@type":"WebSite", name:"Tripiva", url:url.origin } }).replace(/</g,"\\u003c")}</script></head>
 <body><div class="story-shell"><header class="site-header story-nav"><a class="brand" href="/"><span class="brand-type">tri<span>piva</span></span></a><a class="story-back" href="/#journeys">${language === "tr" ? "← Tüm yolculuklar" : "← All journeys"}</a></header>
 <main class="story-page"><p class="eyebrow"><span class="eyebrow-dot"></span>${escapeHtml(country)}${date ? ` · ${escapeHtml(date)}` : ""}</p><h1>${escapeHtml(title)}</h1><p class="story-deck">${escapeHtml(excerpt)}</p>
 ${image ? `<figure class="story-hero"><img src="${escapeHtml(image)}" alt="${escapeHtml(city)}, ${escapeHtml(country)}" fetchpriority="high"><figcaption>${escapeHtml(city)}, ${escapeHtml(country)}</figcaption></figure>` : ""}
 <article class="story-content">${paragraphMarkup(story)}</article>${instagram ? `<p class="story-share-wrap"><a class="detail-instagram" href="${escapeHtml(instagram)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◎</span> ${language === "tr" ? "Instagram gönderisini aç" : "Open this Instagram post"} <span aria-hidden="true">↗</span></a></p>` : ""}
-<p class="story-location">${escapeHtml(city)} · ${escapeHtml(country)}</p><nav class="story-related" aria-label="${language === "tr" ? "Diğer yolculuklar" : "More journeys"}"><a href="/#journeys">${language === "tr" ? "← Gezi günlüğüne dön" : "← Back to the travel journal"}</a></nav></main><footer class="site-footer story-footer"><span>Tripiva · ${language === "tr" ? "Her yolculuk bir hikâye" : "Every journey is a story"}</span><a href="https://www.instagram.com/ensdgms/" rel="noopener noreferrer">@ensdgms ↗</a></footer></div></div></body></html>`;
+<p class="story-location">${escapeHtml(city)} · ${escapeHtml(country)}</p><nav class="story-related" aria-label="${language === "tr" ? "Diğer yolculuklar" : "More journeys"}"><a href="/#journeys">${language === "tr" ? "← Gezi günlüğüne dön" : "← Back to the travel journal"}</a></nav></main><footer class="site-footer story-footer"><span>Tripiva · ${language === "tr" ? "Her yolculuk bir hikâye" : "Every journey is a story"}</span><a href="/privacy.html">${language === "tr" ? "Gizlilik" : "Privacy"}</a><a href="https://www.instagram.com/ensdgms/" rel="noopener noreferrer">@ensdgms ↗</a></footer></div></div></body></html>`;
     return new Response(request.method === "HEAD" ? null : html, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
   } catch {
     return new Response("Tripiva story is temporarily unavailable.", { status: 503, headers: { "content-type": "text/plain; charset=utf-8", "retry-after": "60" } });
@@ -50,6 +67,7 @@ ${image ? `<figure class="story-hero"><img src="${escapeHtml(image)}" alt="${esc
 };
 
 export const config = { path: "/journeys/*" };
+
 
 
 

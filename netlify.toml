@@ -17,3 +17,8 @@ path = "/"
 function = "story-page"
 path = "/journeys/*"
 
+[[edge_functions]]
+function = "sitemap"
+path = "/sitemap.xml"
+
+

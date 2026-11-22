@@ -51,10 +51,12 @@ function validInstagramPostUrl(value=""){
   catch{return false;}
 }
 function formatDate(date){if(!date)return "";const d=new Date(`${date}-01T12:00:00`);return new Intl.DateTimeFormat(language==="en"?"en-US":"tr-TR",{month:"long",year:"numeric"}).format(d);}function storySlug(entry){
-  const source=entry.titleEn||entry.title||entry.cityEn||entry.city||entry.id;
-  return String(source).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,72)||entry.id;
+  const source=[entry.cityEn||entry.city,entry.countryEn||entry.country,entry.titleEn||entry.title].filter(Boolean).join(" ")||entry.id;
+  let hash=2166136261;for(const char of String(entry.id||"")){hash^=char.charCodeAt(0);hash=Math.imul(hash,16777619);}
+  const suffix=(hash>>>0).toString(36).padStart(7,"0").slice(-7);
+  return (String(source).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,96)||"travel-story")+"-"+suffix;
 }
-function storyPath(entry){return `/journeys/${encodeURIComponent(entry.id)}/${storySlug(entry)}`;}
+function storyPath(entry){return `/journeys/${storySlug(entry)}`;}
 function field(entry,name){
   const value=language==="en"&&entry[`${name}En`]?entry[`${name}En`]:entry[name]||"";
   if(language==="en"&&name==="country")return ({"Türkiye":"Turkey","İtalya":"Italy","Yunanistan":"Greece","Endonezya":"Indonesia","Japonya":"Japan","Fas":"Morocco"}[value]||value);
@@ -259,7 +261,7 @@ function showPublic(){document.getElementById("admin-view").hidden=true;document
 async function logout(){await fetch("/api/logout",{method:"POST"});adminAuthenticated=false;renderLogin();showToast("Güvenli çıkış yapıldı.");}
 function handleAction(event){const action=event.target.closest("[data-action]")?.dataset.action;if(!action)return;if(action==="reload-home"){event.preventDefault();location.hash="home";location.reload();return;}if(action==="open-admin")openAdmin();else if(action==="public")showPublic();else if(action==="new")renderEntryForm();else if(action==="dashboard")renderDashboard();else if(action==="inbox")renderInbox();else if(action==="logout")logout();else if(action==="menu"){const nav=document.querySelector(".main-nav");const open=nav.classList.toggle("open");event.target.closest("[data-action=menu]").setAttribute("aria-expanded",String(open));updateMenuLabel(open);}else if(action==="theme"){darkMode=!darkMode;localStorage.setItem("tripora-theme",darkMode?"dark":"light");applyTheme();}else if(action==="hero-prev"){setHeroSlide(heroIndex-1);scheduleHeroSlide();}else if(action==="hero-next"){setHeroSlide(heroIndex+1);scheduleHeroSlide();}else if(action==="hero-open")openHeroEntry();else if(action==="map-zoom-in")setMapZoom(mapZoomTarget+.5);else if(action==="map-zoom-out")setMapZoom(mapZoomTarget-.5);else if(action==="map-zoom-reset")setMapZoom(1);}
 
-document.addEventListener("click",event=>{const link=event.target.closest("a.journey-card");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target==="_blank")return;const id=decodeURIComponent(new URL(link.href).pathname.split("/")[2]||"");if(!entries.some(entry=>entry.id===id))return;event.preventDefault();openStoryInPlace(id);});
+document.addEventListener("click",event=>{const link=event.target.closest("a.journey-card");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target==="_blank")return;const slug=decodeURIComponent(new URL(link.href).pathname.split("/")[2]||"");const entry=entries.find(item=>storySlug(item)===slug);if(!entry)return;event.preventDefault();openStoryInPlace(entry.id);});
 window.addEventListener("popstate",event=>{if(event.state?.triporaStory){openDetail(event.state.entryId);return;}const modal=document.getElementById("detail-modal");if(modal?.classList.contains("open"))hideDetail();if(Number.isFinite(event.state?.triporaScrollY))requestAnimationFrame(()=>window.scrollTo(0,event.state.triporaScrollY));});
 document.addEventListener("click",handleAction);
 document.getElementById("language-switch").addEventListener("click",()=>{language=language==="tr"?"en":"tr";localStorage.setItem("tripora-language",language);applyLanguage();renderPublic();});
@@ -271,6 +273,7 @@ applyLanguage();updateMapZoomControls();rotateCompassOnScroll();
 const heroPhoto=document.getElementById("hero-photo");heroPhoto.addEventListener("mouseenter",stopHeroSlideshow);heroPhoto.addEventListener("mouseleave",scheduleHeroSlide);document.addEventListener("visibilitychange",()=>document.hidden?stopHeroSlideshow():scheduleHeroSlide());
 window.addEventListener("hashchange",()=>{const nav=document.querySelector(".main-nav");if(nav?.classList.contains("open")){nav.classList.remove("open");document.querySelector(".menu-toggle")?.setAttribute("aria-expanded","false");updateMenuLabel(false);}if(location.hash==="#admin")renderAdminRoute();else if(!document.getElementById("admin-view").hidden)showPublic();});
 loadEntries().then(()=>{renderPublic();setupScrollReveals();if(location.hash==="#admin")renderAdminRoute();const storyRoute=location.pathname.match(/^\/journeys\/([^/]+)/);if(storyRoute){try{openDetail(decodeURIComponent(storyRoute[1]));}catch{}}});
+
 
 
 
