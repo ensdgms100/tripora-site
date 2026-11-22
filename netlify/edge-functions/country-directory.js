@@ -66,12 +66,25 @@ export default async (request, context) => {
 
     const language = new URL(request.url).searchParams.get("lang") === "tr" ? "tr" : "en";
     const directory = countryMarkup(entries, language);
+    const featured = entries[0];
+    const featuredCity = language === "tr" ? (featured?.city || featured?.cityEn || "") : (featured?.cityEn || featured?.city || "");
+    const featuredCountry = language === "tr" ? (featured?.country || featured?.countryEn || "") : (featured?.countryEn || featured?.country || "");
+    const featuredTitle = language === "tr" ? (featured?.title || featuredCity) : (featured?.titleEn || featured?.title || featuredCity);
+    let featuredImage = "";
+    try {
+      const imageUrl = new URL(featured?.image || "", request.url);
+      if (imageUrl.protocol === "https:" || imageUrl.origin === new URL(request.url).origin) featuredImage = imageUrl.href;
+    } catch {}
     const html = await response.text();
     const transformed = html
       .replace(/(<strong id="country-count">)[^<]*(<\/strong>)/, `$1${String(directory.count).padStart(2, "0")}$2`)
       .replace(/(<strong id="memory-count">)[^<]*(<\/strong>)/, `$1${String(entries.length).padStart(2, "0")}$2`)
       .replace(/(<strong id="continent-count">)[^<]*(<\/strong>)/, `$1${String(uniqueValues(entries.map((entry) => entry.continent))).padStart(2, "0")}$2`)
       .replace(/(<span id="hero-total">)[^<]*(<\/span>)/, `$1${String(entries.length).padStart(2, "0")}$2`)
+      .replace(/(<span id="hero-current">)[^<]*(<\/span>)/, `$1${featured ? "01" : "00"}$2`)
+      .replace(/(<span id="hero-caption">)[^<]*(<\/span>)/, `$1${escapeHtml(featuredTitle || (language === "tr" ? "Yeni bir sayfa seni bekliyor" : "A new page awaits"))}$2`)
+      .replace('<img id="hero-image" alt="" fetchpriority="high">', `<img id="hero-image" src="${escapeHtml(featuredImage)}" alt="${escapeHtml([featuredCity, featuredCountry].filter(Boolean).join(", "))}" fetchpriority="high">`)
+      .replace(/(<button class="hero-photo" id="hero-photo" type="button" data-action="hero-open" aria-label=")[^"]*(")/, `$1${language === "tr" ? "Öne çıkan gezi hikâyesini aç" : "Open featured travel story"}$2`)
       .replace('<div id="country-directory"></div>', `<div id="country-directory">${directory.html}</div>`)
       .replace(/<meta name="description" content="[^"]*">/i, `<meta name="description" content="${escapeHtml(directory.description)}">`);
 
