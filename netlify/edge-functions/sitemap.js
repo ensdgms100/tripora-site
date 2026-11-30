@@ -21,7 +21,7 @@ export default async (request) => {
 
     const urls = [`<url><loc>${escapeXml(`${origin}/`)}</loc></url>`, `<url><loc>${escapeXml(`${origin}/privacy.html`)}</loc></url>`];
     for (const entry of entries) {
-      if (!entry?.id) continue;
+      if (!entry?.id || entry.hideFromPublic || !entry.guide) continue;
       const english = `${origin}/journeys/${storySlug(entry)}`;
       const hasEnglish = Boolean(entry.titleEn && entry.storyEn);
       const hasTurkish = Boolean(entry.title && entry.story);
@@ -45,4 +45,3 @@ export default async (request) => {
 };
 
 export const config = { path: "/sitemap.xml" };
-
