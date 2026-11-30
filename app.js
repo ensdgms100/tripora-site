@@ -8,7 +8,7 @@ let heroIndex = 0;
 let heroTimer;
 let heroTransition;
 function copy(key){return COPY[language][key];}
-function applyTheme(){document.body.classList.toggle("theme-dark",darkMode);const button=document.querySelector(".nav-theme-toggle");if(button){button.setAttribute("aria-pressed",String(darkMode));button.querySelector("[data-i18n]").textContent=copy(darkMode?"themeLight":"themeDark");button.querySelector(".theme-toggle-icon").textContent=darkMode?"☀":"☾";}}
+function applyTheme(){document.body.classList.toggle("theme-dark",darkMode);const button=document.querySelector(".nav-theme-toggle");if(button){button.classList.toggle("is-dark",darkMode);button.setAttribute("aria-pressed",String(darkMode));button.querySelector("[data-i18n]").textContent=copy(darkMode?"themeLight":"themeDark");}}
 function updateMenuLabel(open=document.querySelector(".main-nav")?.classList.contains("open")){const button=document.querySelector(".menu-toggle");if(button)button.setAttribute("aria-label",language==="en"?(open?"Close menu":"Open menu"):(open?"Menüyü kapat":"Menüyü aç"));}
 function applyLanguage(){
   document.documentElement.lang=language;document.title=language==="en"?"Tripiva — A world of stories":"Tripiva — Dünyadan hikâyeler";
