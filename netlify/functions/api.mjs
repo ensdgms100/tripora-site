@@ -125,7 +125,24 @@ async function entriesIndex(db) {
     }
     await db.set("meta/seed-translations-v1", "yes");
   }
-  return ids;
+  if (!(await db.get("meta/algiers-english-fix-v1"))) {
+    const current = await db.get("entries/trip-af276d7f-758f-4af4-9372-54b1285616aa", { type: "json" });
+    if (current) {
+      let changed = false;
+      const fixes = {
+        cityEn: ["Ancient Roman ruins", "Algiers"],
+        titleEn: ["Where Ancient Stones Still Speak", "The White City by the Mediterranean"],
+        excerptEn: ["Weathered Roman columns rise above an open landscape, carrying Algeria's layered history into view.", "White façades climb above the Mediterranean, giving Algiers its distinctive coastal skyline."],
+        storyEn: ["Among Algeria's ancient stone ruins, rows of weathered columns stand beneath a wide, changing sky. Their carved capitals and timeworn surfaces hint at the lives once gathered here. I walk slowly between the stones, taking in the quiet landscape and the many layers of history held in this place.", "Algiers unfolds across steep streets and bright façades above the Mediterranean. In the Casbah, narrow lanes and historic houses invite a slower walk; nearer the waterfront, the view opens to sea and sky. Give the hillside routes time, wear comfortable shoes, and pause to look back toward the bay. For a first visit, combine the historic centre with a coastal walk rather than trying to cover every district in one day."]
+      };
+      for (const [key, [oldValue, newValue]] of Object.entries(fixes)) {
+        if (current[key] === oldValue) { current[key] = newValue; changed = true; }
+      }
+      if (changed) await db.setJSON("entries/trip-af276d7f-758f-4af4-9372-54b1285616aa", current);
+    }
+    await db.set("meta/algiers-english-fix-v1", "yes");
+  }
+    return ids;
 }
 
 async function allEntries(db) {
@@ -162,6 +179,11 @@ function normalizedEntry(body, id, image) {
     excerptEn: cleanText(body.excerptEn, 150),
     storyEn: cleanText(body.storyEn, 12000),
     instagramUrl: cleanText(body.instagramUrl, 500),
+    guide: Boolean(body.guide),
+    guideDays: Math.max(0, Math.min(30, Math.floor(Number(body.guideDays) || 0))),
+    guideCount: Math.max(0, Math.min(50, Math.floor(Number(body.guideCount) || 0))),
+    guideType: body.guideType === "things" ? "things" : "days",
+    hideFromPublic: Boolean(body.hideFromPublic),
     image,
   };
 }
@@ -179,6 +201,7 @@ function validateEntry(entry) {
   if (!entry.country || !entry.city || !entry.title || !entry.image) return "Ülke, şehir, başlık ve fotoğraf gerekli.";
   if (!["Avrupa", "Asya", "Afrika", "Amerika", "Okyanusya"].includes(entry.continent)) return "Bir kıta seçmelisin.";
   if (entry.instagramUrl && !validInstagramPostUrl(entry.instagramUrl)) return "Geçerli bir Instagram gönderi bağlantısı eklemelisin.";
+  if (entry.guide && !entry.hideFromPublic && String(entry.story||'').trim().length < 1000) return 'Şehir rehberini yayına almadan önce metni tamamla.';
   return "";
 }
 
@@ -318,3 +341,6 @@ export default async (request) => {
 };
 
 export const config = { path: "/api/*" };
+
+
+

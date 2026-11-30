@@ -9,7 +9,7 @@ const storySlug = (entry) => {
 const translated = (entry, key, language) => language === "en" && entry[`${key}En`] ? entry[`${key}En`] : (entry[key] || "");
 const countryEnglish = { "Türkiye": "Turkey", "İtalya": "Italy", "Yunanistan": "Greece", "Endonezya": "Indonesia", "Japonya": "Japan", "Fas": "Morocco" };
 const cityEnglish = { "Marakeş": "Marrakech", "Kapadokya": "Cappadocia" };
-const paragraphMarkup = (text) => String(text || "").split(/\n+/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+const paragraphMarkup = (text) => String(text || "").split(/\n+/).map((p) => p.trim()).filter(Boolean).map((p) => /^(?:\d{1,2}\.\s+|Day\s+[1-3]\s+[—-]|[1-3]\.\s*Gün\s+[—-]|Before you go:|Yola çıkmadan önce:|How to spread these stops|Bu 10 durağı|A few planning notes|Küçük planlama notları)/i.test(p) ? `<h2>${escapeHtml(p)}</h2>` : `<p>${escapeHtml(p)}</p>`).join("");
 
 export default async (request) => {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
@@ -24,7 +24,7 @@ export default async (request) => {
     if (!response.ok) throw new Error("entries unavailable");
     const entries = await response.json();
     const entry = Array.isArray(entries) ? entries.find((item) => String(item.id) === requestedPath.split("/")[0] || storySlug(item) === requestedPath) : null;
-    if (!entry) return new Response("<!doctype html><html lang='en'><meta charset='utf-8'><title>Story not found · Tripiva</title><body><h1>Story not found</h1><a href='/'>Back to Tripiva</a></body></html>", { status: 404, headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" } });
+    if (!entry || entry.hideFromPublic) return new Response("<!doctype html><html lang='en'><meta charset='utf-8'><title>Story not found · Tripiva</title><body><h1>Story not found</h1><a href='/'>Back to Tripiva</a></body></html>", { status: 404, headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" } });
 
     const language = url.searchParams.get("lang") === "tr" ? "tr" : "en";
     const canonicalPath = `/journeys/${storySlug(entry)}`;
@@ -46,20 +46,21 @@ export default async (request) => {
     const image = String(entry.image || "");
     const instagram = /^https:\/\/(www\.)?instagram\.com\/(p|reel|tv)\/[A-Za-z0-9_-]+\/?$/.test(entry.instagramUrl || "") ? entry.instagramUrl : "";
     const date = /^\d{4}-\d{2}$/.test(entry.date || "") ? entry.date : "";
+    const backHref = entry.guide ? "/#guides" : "/#journeys";
     const html = `<!doctype html>
 <html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)} — ${escapeHtml(city)}, ${escapeHtml(country)} | Tripiva</title>
-<meta name="description" content="${escapeHtml(excerpt)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${escapeHtml(canonical)}">
+${entry.guide ? `<meta name="description" content="${escapeHtml(excerpt)}"><meta name="robots" content="index,follow,max-image-preview:large">` : `<meta name="description" content="${escapeHtml(excerpt)}"><meta name="robots" content="noindex,follow">`}<link rel="canonical" href="${escapeHtml(canonical)}">
 ${hasEnglishVersion && hasTurkishVersion ? `<link rel="alternate" hreflang="en" href="${escapeHtml(englishUrl)}"><link rel="alternate" hreflang="tr" href="${escapeHtml(turkishUrl)}"><link rel="alternate" hreflang="x-default" href="${escapeHtml(englishUrl)}">` : ""}
 <meta property="og:type" content="article"><meta property="og:site_name" content="Tripiva"><meta property="og:title" content="${escapeHtml(title)} — ${escapeHtml(city)}"><meta property="og:description" content="${escapeHtml(excerpt)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta property="og:image" content="${escapeHtml(image)}">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/styles.css">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1589289252083977" crossorigin="anonymous"></script>
+${entry.guide ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1589289252083977" crossorigin="anonymous"></script>' : ""}
 <script type="application/ld+json">${JSON.stringify({ "@context":"https://schema.org", "@type":"BlogPosting", headline:title, description:excerpt, image:image ? [image] : [], inLanguage:language, mainEntityOfPage:canonical, isPartOf:{ "@type":"WebSite", name:"Tripiva", url:url.origin } }).replace(/</g,"\\u003c")}</script></head>
-<body><div class="story-shell"><header class="site-header story-nav"><a class="brand" href="/"><span class="brand-type">tri<span>piva</span></span></a><a class="story-back" href="/#journeys">${language === "tr" ? "← Tüm yolculuklar" : "← All journeys"}</a></header>
+<body><div class="story-shell"><header class="site-header story-nav"><a class="brand" href="/"><span class="brand-type">tri<span>piva</span></span></a><a class="story-back" href="${backHref}">${entry.guide ? (language === "tr" ? "← Şehir rehberleri" : "← City guides") : (language === "tr" ? "← Tüm yolculuklar" : "← All journeys")}</a></header>
 <main class="story-page"><p class="eyebrow"><span class="eyebrow-dot"></span>${escapeHtml(country)}${date ? ` · ${escapeHtml(date)}` : ""}</p><h1>${escapeHtml(title)}</h1><p class="story-deck">${escapeHtml(excerpt)}</p>
 ${image ? `<figure class="story-hero"><img src="${escapeHtml(image)}" alt="${escapeHtml(city)}, ${escapeHtml(country)}" fetchpriority="high"><figcaption>${escapeHtml(city)}, ${escapeHtml(country)}</figcaption></figure>` : ""}
 <article class="story-content">${paragraphMarkup(story)}</article>${instagram ? `<p class="story-share-wrap"><a class="detail-instagram" href="${escapeHtml(instagram)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◎</span> ${language === "tr" ? "Instagram gönderisini aç" : "Open this Instagram post"} <span aria-hidden="true">↗</span></a></p>` : ""}
-<p class="story-location">${escapeHtml(city)} · ${escapeHtml(country)}</p><nav class="story-related" aria-label="${language === "tr" ? "Diğer yolculuklar" : "More journeys"}"><a href="/#journeys">${language === "tr" ? "← Gezi günlüğüne dön" : "← Back to the travel journal"}</a></nav></main><footer class="site-footer story-footer"><span>Tripiva · ${language === "tr" ? "Her yolculuk bir hikâye" : "Every journey is a story"}</span><a href="/privacy.html">${language === "tr" ? "Gizlilik" : "Privacy"}</a><a href="https://www.instagram.com/ensdgms/" rel="noopener noreferrer">@ensdgms ↗</a></footer></div></div></body></html>`;
+<p class="story-location">${escapeHtml(city)} · ${escapeHtml(country)}</p><nav class="story-related" aria-label="${language === "tr" ? "Diğer yolculuklar" : "More journeys"}"><a href="${backHref}">${entry.guide ? (language === "tr" ? "← Şehir rehberlerine dön" : "← Back to city guides") : (language === "tr" ? "← Gezi günlüğüne dön" : "← Back to the travel journal")}</a></nav></main><footer class="site-footer story-footer"><span>Tripiva · ${language === "tr" ? "Her yolculuk bir hikâye" : "Every journey is a story"}</span><a href="/privacy.html">${language === "tr" ? "Gizlilik" : "Privacy"}</a><a href="https://www.instagram.com/ensdgms/" rel="noopener noreferrer">@ensdgms ↗</a></footer></div></div></body></html>`;
     return new Response(request.method === "HEAD" ? null : html, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
   } catch {
     return new Response("Tripiva story is temporarily unavailable.", { status: 503, headers: { "content-type": "text/plain; charset=utf-8", "retry-after": "60" } });

@@ -212,6 +212,14 @@ body.theme-dark .inbox-message-preview,body.theme-dark .inbox-message-top time,b
 
 /* Individual, indexable story pages */
 .journey-card{display:block;color:inherit;text-decoration:none}
+.guides-section{padding:66px 0 24px}
+.guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 23px;margin-top:30px}
+.guide-duration{position:absolute;z-index:1;left:13px;top:13px;display:flex;flex-direction:column;gap:3px;max-width:calc(100% - 26px);padding:8px 10px;background:var(--paper);color:var(--green);font:700 9px/1.2 var(--sans);letter-spacing:.09em}
+.guide-duration small{font:500 8px/1.2 var(--sans);letter-spacing:.08em;color:var(--muted)}
+.guide-card .card-excerpt{min-height:3.3em}
+@media(max-width:980px){.guide-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}}
+@media(max-width:700px){.guides-section{padding:48px 0 12px}.guide-grid{gap:25px 12px}.guide-duration{left:8px;top:8px;padding:7px 8px;font-size:8px}.guide-duration small{font-size:7px}}
+@media(max-width:430px){.guide-grid{grid-template-columns:1fr;gap:22px}.guide-card .card-body{padding-inline:11px}}
 .story-shell{min-height:100vh;padding:1px 0 0}
 .story-nav{position:relative;top:auto}
 .story-back{font:500 12px var(--sans);color:var(--green);text-decoration:none;border-bottom:1px solid var(--line);padding:8px 0;transition:transform .2s ease,color .2s ease}
@@ -225,6 +233,7 @@ body.theme-dark .inbox-message-preview,body.theme-dark .inbox-message-top time,b
 .story-hero figcaption{padding:12px 0;color:var(--muted);font:italic 13px var(--serif)}
 .story-content{max-width:680px;margin:auto;color:var(--ink);font:400 18px/1.95 var(--sans)}
 .story-content p{margin:0 0 1.35em}
+.story-content h2{margin:2.1em 0 .65em;color:var(--green);font:500 clamp(24px,4vw,34px)/1.2 var(--serif);letter-spacing:-.02em}
 .story-social{max-width:680px;margin:34px auto}
 .story-location{max-width:680px;margin:42px auto 18px;color:var(--clay);font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase}
 .story-related{max-width:680px;margin:0 auto;padding-top:24px;border-top:1px solid var(--line)}
@@ -264,3 +273,5 @@ html,body{max-width:100%;overflow-x:clip}
 .site-footer{gap:12px}
 @media(max-width:700px){.site-footer{height:auto;min-height:83px;flex-wrap:wrap;padding-block:16px}.footer-privacy{margin-left:auto}}
 
+.about-title{max-width:850px;margin:14px 0 20px;color:var(--ink);font:500 clamp(29px,4vw,46px)/1.2 var(--serif);letter-spacing:-.03em}.about-copy{max-width:760px;margin:0 0 14px;color:var(--ink);font:400 15px/1.8 var(--sans)}.about-eyebrow{margin-bottom:12px}.quote-section .quote-bottom{margin-top:25px}
+@media(max-width:700px){.about-title{font-size:30px}.about-copy{font-size:13px;line-height:1.75}}
