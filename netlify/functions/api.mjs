@@ -142,6 +142,22 @@ async function entriesIndex(db) {
     }
     await db.set("meta/algiers-english-fix-v1", "yes");
   }
+  // Replace only the original guide placeholder excerpts; keep any admin-edited copy intact.
+  if (!(await db.get("meta/guide-excerpts-v1"))) {
+    const seedById = new Map(SEED_ENTRIES.map((entry) => [entry.id, entry]));
+    const oldTurkish = "Bu şehir rehberi taslağını yönetim panelinden 10 öneri, yeme içme, alışveriş ve günlük rota bilgileriyle tamamla.";
+    const oldEnglish = "Draft city guide. Add 10 sights, food and shopping recommendations, plus a sample day-by-day route in the admin page.";
+    for (const id of ids) {
+      const current = await db.get(`entries/${id}`, { type: "json" });
+      const seed = seedById.get(id);
+      if (!current || !seed || !seed.guide) continue;
+      let changed = false;
+      if (current.excerpt === oldTurkish && seed.excerpt) { current.excerpt = seed.excerpt; changed = true; }
+      if (current.excerptEn === oldEnglish && seed.excerptEn) { current.excerptEn = seed.excerptEn; changed = true; }
+      if (changed) await db.setJSON(`entries/${id}`, current);
+    }
+    await db.set("meta/guide-excerpts-v1", "yes");
+  }
     return ids;
 }
 
@@ -341,6 +357,3 @@ export default async (request) => {
 };
 
 export const config = { path: "/api/*" };
-
-
-

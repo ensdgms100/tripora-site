@@ -9,7 +9,7 @@ const storySlug = (entry) => {
 const translated = (entry, key, language) => language === "en" && entry[`${key}En`] ? entry[`${key}En`] : (entry[key] || "");
 const countryEnglish = { "Türkiye": "Turkey", "İtalya": "Italy", "Yunanistan": "Greece", "Endonezya": "Indonesia", "Japonya": "Japan", "Fas": "Morocco" };
 const cityEnglish = { "Marakeş": "Marrakech", "Kapadokya": "Cappadocia" };
-const paragraphMarkup = (text) => String(text || "").split(/\n+/).map((p) => p.trim()).filter(Boolean).map((p) => /^(?:\d{1,2}\.\s+|Day\s+[1-3]\s+[—-]|[1-3]\.\s*Gün\s+[—-]|Before you go:|Yola çıkmadan önce:|How to spread these stops|Bu 10 durağı|A few planning notes|Küçük planlama notları)/i.test(p) ? `<h2>${escapeHtml(p)}</h2>` : `<p>${escapeHtml(p)}</p>`).join("");
+const paragraphMarkup = (text) => String(text || "").split(/\n+/).map((p) => p.trim()).filter(Boolean).map((p) => /^(?:\d{1,2}\.\s+|Day\s+[1-3](?:\s+[—-]|:)|[1-3]\.\s*Gün(?:\s+[—-]|:)|Before you go:|Yola çıkmadan önce:|How to spread these .* across three days\??|Bu 10 .{1,24} üç güne .*|A few planning notes|Küçük planlama notları)/i.test(p) ? `<h2>${escapeHtml(p)}</h2>` : `<p>${escapeHtml(p)}</p>`).join("");
 
 export default async (request) => {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
@@ -43,6 +43,9 @@ export default async (request) => {
     const hasEnglishVersion = Boolean(entry.titleEn && entry.storyEn);
     const hasTurkishVersion = Boolean(entry.title && entry.story);
     const canonical = language === "tr" ? turkishUrl : englishUrl;
+    const languageSwitch = hasEnglishVersion && hasTurkishVersion
+      ? `<nav class="story-language" aria-label="${language === "tr" ? "Dil seçimi" : "Language"}">${language === "en" ? `<span aria-current="page">EN</span><a href="${escapeHtml(turkishUrl)}" lang="tr">TR</a>` : `<a href="${escapeHtml(englishUrl)}" lang="en">EN</a><span aria-current="page">TR</span>`}</nav>`
+      : "";
     const image = String(entry.image || "");
     const instagram = /^https:\/\/(www\.)?instagram\.com\/(p|reel|tv)\/[A-Za-z0-9_-]+\/?$/.test(entry.instagramUrl || "") ? entry.instagramUrl : "";
     const date = /^\d{4}-\d{2}$/.test(entry.date || "") ? entry.date : "";
@@ -56,7 +59,7 @@ ${hasEnglishVersion && hasTurkishVersion ? `<link rel="alternate" hreflang="en" 
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/styles.css">
 ${entry.guide ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1589289252083977" crossorigin="anonymous"></script>' : ""}
 <script type="application/ld+json">${JSON.stringify({ "@context":"https://schema.org", "@type":"BlogPosting", headline:title, description:excerpt, image:image ? [image] : [], inLanguage:language, mainEntityOfPage:canonical, isPartOf:{ "@type":"WebSite", name:"Tripiva", url:url.origin } }).replace(/</g,"\\u003c")}</script></head>
-<body><div class="story-shell"><header class="site-header story-nav"><a class="brand" href="/"><span class="brand-type">tri<span>piva</span></span></a><a class="story-back" href="${backHref}">${entry.guide ? (language === "tr" ? "← Şehir rehberleri" : "← City guides") : (language === "tr" ? "← Tüm yolculuklar" : "← All journeys")}</a></header>
+<body><div class="story-shell"><header class="site-header story-nav"><a class="brand" href="/"><span class="brand-type">tri<span>piva</span></span></a><div class="story-nav-actions"><a class="story-back" href="${backHref}">${entry.guide ? (language === "tr" ? "← Şehir rehberleri" : "← City guides") : (language === "tr" ? "← Tüm yolculuklar" : "← All journeys")}</a>${languageSwitch}</div></header>
 <main class="story-page"><p class="eyebrow"><span class="eyebrow-dot"></span>${escapeHtml(country)}${date ? ` · ${escapeHtml(date)}` : ""}</p><h1>${escapeHtml(title)}</h1><p class="story-deck">${escapeHtml(excerpt)}</p>
 ${image ? `<figure class="story-hero"><img src="${escapeHtml(image)}" alt="${escapeHtml(city)}, ${escapeHtml(country)}" fetchpriority="high"><figcaption>${escapeHtml(city)}, ${escapeHtml(country)}</figcaption></figure>` : ""}
 <article class="story-content">${paragraphMarkup(story)}</article>${instagram ? `<p class="story-share-wrap"><a class="detail-instagram" href="${escapeHtml(instagram)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◎</span> ${language === "tr" ? "Instagram gönderisini aç" : "Open this Instagram post"} <span aria-hidden="true">↗</span></a></p>` : ""}
@@ -68,8 +71,3 @@ ${image ? `<figure class="story-hero"><img src="${escapeHtml(image)}" alt="${esc
 };
 
 export const config = { path: "/journeys/*" };
-
-
-
-
-
