@@ -38,6 +38,15 @@ export default async (request) => {
     const title = translated(entry, "title", language) || city;
     const excerpt = translated(entry, "excerpt", language) || translated(entry, "story", language) || title;
     const story = translated(entry, "story", language) || translated(entry, "excerpt", language) || "";
+    const guideSources = entry.guide && Array.isArray(entry.guideSources)
+      ? entry.guideSources.slice(0, 8).map((source) => {
+        let href = "";
+        try { const parsed = new URL(source.url); if (parsed.protocol === "https:") href = parsed.href; } catch {}
+        if (!href) return "";
+        const label = language === "tr" ? (source.label || source.labelEn) : (source.labelEn || source.label);
+        return `<li><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label || href)} ↗</a></li>`;
+      }).filter(Boolean).join("")
+      : "";
     const englishUrl = `${url.origin}${canonicalPath}`;
     const turkishUrl = `${englishUrl}?lang=tr`;
     const hasEnglishVersion = Boolean(entry.titleEn && entry.storyEn);
@@ -49,6 +58,12 @@ export default async (request) => {
     const image = String(entry.image || "");
     const instagram = /^https:\/\/(www\.)?instagram\.com\/(p|reel|tv)\/[A-Za-z0-9_-]+\/?$/.test(entry.instagramUrl || "") ? entry.instagramUrl : "";
     const date = /^\d{4}-\d{2}$/.test(entry.date || "") ? entry.date : "";
+    const updatedDate = entry.guide && /^\d{4}-\d{2}-\d{2}$/.test(entry.guideUpdatedAt || "")
+      ? new Intl.DateTimeFormat(language === "tr" ? "tr-TR" : "en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${entry.guideUpdatedAt}T00:00:00Z`))
+      : "";
+    const dateLabel = updatedDate
+      ? `${language === "tr" ? "Son güncelleme" : "Last updated"}: ${updatedDate}`
+      : (!entry.guide && date ? date : "");
     const backHref = entry.guide ? "/#guides" : "/#journeys";
     const html = `<!doctype html>
 <html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -60,9 +75,10 @@ ${hasEnglishVersion && hasTurkishVersion ? `<link rel="alternate" hreflang="en" 
 ${entry.guide ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1589289252083977" crossorigin="anonymous"></script>' : ""}
 <script type="application/ld+json">${JSON.stringify({ "@context":"https://schema.org", "@type":"BlogPosting", headline:title, description:excerpt, image:image ? [image] : [], inLanguage:language, mainEntityOfPage:canonical, isPartOf:{ "@type":"WebSite", name:"Tripiva", url:url.origin } }).replace(/</g,"\\u003c")}</script></head>
 <body><div class="story-shell"><header class="site-header story-nav"><a class="brand" href="/"><span class="brand-type">tri<span>piva</span></span></a><div class="story-nav-actions"><a class="story-back" href="${backHref}">${entry.guide ? (language === "tr" ? "← Şehir rehberleri" : "← City guides") : (language === "tr" ? "← Tüm yolculuklar" : "← All journeys")}</a>${languageSwitch}</div></header>
-<main class="story-page"><p class="eyebrow"><span class="eyebrow-dot"></span>${escapeHtml(country)}${date ? ` · ${escapeHtml(date)}` : ""}</p><h1>${escapeHtml(title)}</h1><p class="story-deck">${escapeHtml(excerpt)}</p>
+<main class="story-page"><p class="eyebrow"><span class="eyebrow-dot"></span>${escapeHtml(country)}${dateLabel ? ` · ${escapeHtml(dateLabel)}` : ""}</p><h1>${escapeHtml(title)}</h1><p class="story-deck">${escapeHtml(excerpt)}</p>
 ${image ? `<figure class="story-hero"><img src="${escapeHtml(image)}" alt="${escapeHtml(city)}, ${escapeHtml(country)}" fetchpriority="high"><figcaption>${escapeHtml(city)}, ${escapeHtml(country)}</figcaption></figure>` : ""}
 <article class="story-content">${paragraphMarkup(story)}</article>${instagram ? `<p class="story-share-wrap"><a class="detail-instagram" href="${escapeHtml(instagram)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◎</span> ${language === "tr" ? "Instagram gönderisini aç" : "Open this Instagram post"} <span aria-hidden="true">↗</span></a></p>` : ""}
+${guideSources ? `<aside class="story-sources"><h2>${language === "tr" ? "Resmî kaynaklar" : "Official sources"}</h2><p>${language === "tr" ? "Bu bağımsız rehber araştırmaya dayanır; kişisel ziyaret deneyimi iddiası taşımaz. Açılış, bilet ve ulaşım bilgilerini plan yaparken bu resmî kaynaklardan doğrula." : "This independent guide is based on research and does not claim first-hand experience. Confirm opening, ticket and transport details with these official sources while planning."}</p><ul>${guideSources}</ul></aside>` : ""}
 <p class="story-location">${escapeHtml(city)} · ${escapeHtml(country)}</p><nav class="story-related" aria-label="${language === "tr" ? "Diğer yolculuklar" : "More journeys"}"><a href="${backHref}">${entry.guide ? (language === "tr" ? "← Şehir rehberlerine dön" : "← Back to city guides") : (language === "tr" ? "← Gezi günlüğüne dön" : "← Back to the travel journal")}</a></nav></main><footer class="site-footer story-footer"><span>Tripiva · ${language === "tr" ? "Her yolculuk bir hikâye" : "Every journey is a story"}</span><a href="/privacy.html">${language === "tr" ? "Gizlilik" : "Privacy"}</a><a href="https://www.instagram.com/ensdgms/" rel="noopener noreferrer">@ensdgms ↗</a></footer></div></div></body></html>`;
     return new Response(request.method === "HEAD" ? null : html, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
   } catch {
@@ -71,3 +87,9 @@ ${image ? `<figure class="story-hero"><img src="${escapeHtml(image)}" alt="${esc
 };
 
 export const config = { path: "/journeys/*" };
+
+
+
+
+
+
