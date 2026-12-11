@@ -158,6 +158,23 @@ async function entriesIndex(db) {
     }
     await db.set("meta/guide-excerpts-v1", "yes");
   }
+  // Apply this reviewed editorial update once to persistent Netlify Blobs.
+  // Only guide copy and its citations move; photos, titles, IDs, visibility,
+  // and any non-guide/admin fields remain untouched.
+  if (!(await db.get("meta/guide-editorial-review-2026-12-11-v1"))) {
+    const seedById = new Map(SEED_ENTRIES.map((entry) => [entry.id, entry]));
+    const fields = ["excerpt", "excerptEn", "story", "storyEn", "guideSources", "guideUpdatedAt", "guideEditorialVersion"];
+    for (const id of ids) {
+      const current = await db.get(`entries/${id}`, { type: "json" });
+      const seed = seedById.get(id);
+      if (!current?.guide || !seed?.guide || seed.guideEditorialVersion !== "2026-12-11-v1") continue;
+      for (const key of fields) {
+        if (seed[key] !== undefined) current[key] = seed[key];
+      }
+      await db.setJSON(`entries/${id}`, current);
+    }
+    await db.set("meta/guide-editorial-review-2026-12-11-v1", "yes");
+  }
     return ids;
 }
 
@@ -357,3 +374,7 @@ export default async (request) => {
 };
 
 export const config = { path: "/api/*" };
+
+
+
+
