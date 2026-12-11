@@ -463,7 +463,8 @@
         "labelEn": "ATAC public transport",
         "url": "https://www.atac.roma.it/en"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-yunanistan-santorini",
@@ -499,7 +500,8 @@
         "labelEn": "BVG public transport",
         "url": "https://www.bvg.de/en"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-a8b30136-fe5f-4404-bb9c-54ce5c3c2c9d",
@@ -535,7 +537,8 @@
         "labelEn": "DPB city transport",
         "url": "https://dpb.sk/en/"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-endonezya-bali",
@@ -571,7 +574,8 @@
         "labelEn": "STIB-MIVB public transport",
         "url": "https://www.stib-mivb.be/en/"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-4b640bde-046d-4054-8d66-1e1bed6b8a09",
@@ -607,7 +611,8 @@
         "labelEn": "Montenegro Travel official portal",
         "url": "https://www.montenegro.travel/en"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-4ab62bc4-0fe7-4350-9d76-c88672647b5c",
@@ -643,7 +648,8 @@
         "labelEn": "Bucharest City Hall",
         "url": "https://www.pmb.ro/"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-af276d7f-758f-4af4-9372-54b1285616aa",
@@ -679,7 +685,8 @@
         "labelEn": "Algerian MFA tourism information",
         "url": "https://www.mfa.gov.dz/discover-algeria/tourism"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-italya-positano",
@@ -715,7 +722,8 @@
         "labelEn": "RMV public transport",
         "url": "https://www.rmv.de/c/en/home"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-73384c68-87cc-46bb-aac2-fcba2a2bb10a",
@@ -751,7 +759,8 @@
         "labelEn": "HSL visitor transport information",
         "url": "https://www.hsl.fi/en/travelling/visitors"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-88a8cf5b-b515-429d-baf3-e514d2e6b089",
@@ -787,7 +796,8 @@
         "labelEn": "Metro Istanbul",
         "url": "https://www.metro.istanbul/en"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-32428ef9-8730-42d0-bc59-64020eba8e86",
@@ -823,7 +833,8 @@
         "labelEn": "ESHOT transit information",
         "url": "https://www.eshot.gov.tr/en"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-eda0a972-717c-4bd5-851e-ed3b1b652858",
@@ -859,7 +870,8 @@
         "labelEn": "Casa Tramway",
         "url": "https://www.casatramway.ma/en"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-7f9cda57-d283-4842-8091-5be88fec6516",
@@ -895,7 +907,8 @@
         "labelEn": "Visit Morocco — Marrakech",
         "url": "https://www.visitmorocco.com/en/travel/marrakesh"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-dc436486-cb9d-4a28-a01c-ce42b123b0ca",
@@ -931,7 +944,8 @@
         "labelEn": "Bosnia and Herzegovina official tourism guide",
         "url": "https://visitbih.ba/"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-0dc474ba-a54d-4488-9423-295250a90dcc",
@@ -967,7 +981,8 @@
         "labelEn": "Municipality of Ohrid",
         "url": "https://ohrid.gov.mk/"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-japonya-kyoto",
@@ -1003,7 +1018,8 @@
         "labelEn": "Ruter public transport",
         "url": "https://ruter.no/en/"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-9f6fe974-6ad4-465c-9fce-2e18aba7f56e",
@@ -1039,7 +1055,8 @@
         "labelEn": "RATP public transport",
         "url": "https://www.ratp.fr/en"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-f74ab5b8-c197-4e60-9e41-67a64c84ac47",
@@ -1075,7 +1092,8 @@
         "labelEn": "Piazza del Duomo official site",
         "url": "https://www.opapisa.it/en/"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-8a7ac117-a815-46e5-b25a-c3ef9f385e98",
@@ -1111,7 +1129,8 @@
         "labelEn": "Visit Prizren",
         "url": "https://visit-prizren.com/en/"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-e0198536-1e58-46cd-8f8a-2437e888afc3",
@@ -1147,7 +1166,8 @@
         "labelEn": "Bosnia and Herzegovina official tourism guide",
         "url": "https://visitbih.ba/"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-5e2d6e9f-8a5a-4747-8f40-e57bc2859969",
@@ -1183,7 +1203,8 @@
         "labelEn": "Sivas Municipality culture route",
         "url": "https://rota.sivas.bel.tr/"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-1dd94b50-bb60-43d1-af9a-c3cc860a0e0e",
@@ -1219,7 +1240,8 @@
         "labelEn": "CTS city transport",
         "url": "https://www.cts-strasbourg.eu/en/"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-4442c306-025e-4559-9870-61767620e6f2",
@@ -1255,7 +1277,8 @@
         "labelEn": "Official 48-hour Tirana itinerary",
         "url": "https://akt.gov.al/en/tirana-in-48h/"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-8f6dc212-2b48-4459-9f4b-680793e23288",
@@ -1291,7 +1314,8 @@
         "labelEn": "Algerian MFA tourism information",
         "url": "https://www.mfa.gov.dz/discover-algeria/tourism"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-3e88f324-ccdd-4980-9cb1-3cc584a3179d",
@@ -1327,7 +1351,8 @@
         "labelEn": "Malta public transport",
         "url": "https://www.publictransport.com.mt/"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-fas-marrakech",
@@ -1363,7 +1388,8 @@
         "labelEn": "Warsaw public transport",
         "url": "https://www.wtp.waw.pl/en/"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   },
   {
     "id": "city-guide-draft-trip-e4c881ab-9823-4985-b35e-43cf00cec43e",
@@ -1399,7 +1425,8 @@
         "labelEn": "Wiener Linien public transport",
         "url": "https://www.wienerlinien.at/web/wl-en"
       }
-    ]
+    ],
+    "guideEditorialVersion": "2026-12-11-v1"
   }
 ]
 
