@@ -300,3 +300,6 @@ html,body{max-width:100%;overflow-x:clip}
 .about-title{max-width:850px;margin:14px 0 20px;color:var(--ink);font:500 clamp(29px,4vw,46px)/1.2 var(--serif);letter-spacing:-.03em}.about-copy{max-width:760px;margin:0 0 14px;color:var(--ink);font:400 15px/1.8 var(--sans)}.about-eyebrow{margin-bottom:12px}.quote-section .quote-bottom{margin-top:25px}
 @media(max-width:700px){.about-title{font-size:30px}.about-copy{font-size:13px;line-height:1.75}}
 
+
+.about-eyebrow,.quote-section .quote-bottom{color:#65695f}
+body.theme-dark .about-eyebrow,body.theme-dark .quote-section .quote-bottom{color:#d0d5cf}
