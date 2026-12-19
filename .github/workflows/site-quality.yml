@@ -20,7 +20,6 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run check:guides
       - run: npm run build:netlify
-      - run: npm install --no-save --no-package-lock @axe-core/playwright@4.14.1 @lhci/cli@0.14.0 playwright@1.66.1
       - run: npx playwright install --with-deps chromium
       - name: Accessibility scan
         run: |
@@ -31,6 +30,7 @@ jobs:
           done
           npm run check:a11y
       - name: Lighthouse CI
+        if: always()
         run: npx lhci autorun --config=lighthouserc.cjs
       - uses: actions/upload-artifact@v4
         if: always()

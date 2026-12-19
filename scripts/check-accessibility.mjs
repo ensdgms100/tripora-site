@@ -15,7 +15,10 @@ try {
     if (violations.length) {
       failures += violations.length;
       console.error(`Accessibility issues on ${route}:`);
-      for (const issue of violations) console.error(`- ${issue.impact}: ${issue.id} — ${issue.help} (${issue.nodes.length} element(s))`);
+      for (const issue of violations) {
+        console.error(`- ${issue.impact}: ${issue.id} — ${issue.help}`);
+        for (const node of issue.nodes) console.error(`  ${node.target.join(", ")}: ${node.failureSummary}`);
+      }
     } else {
       console.log(`Accessibility scan passed: ${route}`);
     }
