@@ -39,4 +39,5 @@ jobs:
           name: tripiva-quality-reports
           path: .lighthouseci
           if-no-files-found: ignore
+          include-hidden-files: true
           retention-days: 7
