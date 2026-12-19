@@ -13,7 +13,7 @@ function updateMenuLabel(open=document.querySelector(".main-nav")?.classList.con
 function applyLanguage(){
   document.documentElement.lang=language;document.title=language==="en"?"Tripiva — A world of stories":"Tripiva — Dünyadan hikâyeler";
   document.querySelectorAll("[data-i18n]").forEach(node=>{const value=COPY[language][node.dataset.i18n];if(value!==undefined)node.innerHTML=value;});
-  const toggle=document.getElementById("language-switch");if(toggle){toggle.innerHTML=`${language==="tr"?"EN":"TR"} <span>↗</span>`;toggle.setAttribute("aria-label",language==="tr"?"Switch language to English":"Dili Türkçe yap");}
+  const toggle=document.getElementById("language-switch");if(toggle){toggle.innerHTML=`${language==="tr"?"EN":"TR"} <span>↗</span>`;toggle.setAttribute("aria-label",language==="tr"?"EN · Switch language to English":"TR · Dili Türkçe yap");}
   const search=document.getElementById("search-input");if(search){search.placeholder=copy("search");search.setAttribute("aria-label",copy("searchAria"));}
   document.querySelectorAll("[data-i18n-placeholder]").forEach(node=>{node.placeholder=copy(node.dataset.i18nPlaceholder);});document.querySelectorAll("[data-i18n-aria]").forEach(node=>node.setAttribute("aria-label",copy(node.dataset.i18nAria)));
   document.querySelector(".main-nav")?.setAttribute("aria-label",language==="tr"?"Ana menü":"Main navigation");

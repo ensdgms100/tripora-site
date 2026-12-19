@@ -9,7 +9,6 @@ module.exports = {
       settings: { preset: "desktop", chromeFlags: "--no-sandbox --disable-dev-shm-usage" },
     },
     assert: {
-      preset: "lighthouse:recommended",
       assertions: {
         "categories:performance": ["warn", { minScore: 0.6 }],
         "categories:accessibility": ["error", { minScore: 0.9 }],
