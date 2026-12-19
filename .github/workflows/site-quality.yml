@@ -1,0 +1,43 @@
+name: Site quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run check:guides
+      - run: npm run build:netlify
+      - run: npm install --no-save --no-package-lock @axe-core/playwright@4.14.1 @lhci/cli@0.14.0 playwright@1.66.1
+      - run: npx playwright install --with-deps chromium
+      - name: Accessibility scan
+        run: |
+          npm run start > /tmp/tripiva-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4175/ > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run check:a11y
+      - name: Lighthouse CI
+        if: always()
+        run: npx lhci autorun --config=lighthouserc.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tripiva-quality-reports
+          path: .lighthouseci
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 7
