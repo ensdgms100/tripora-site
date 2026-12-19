@@ -3,7 +3,8 @@ import { chromium } from "playwright";
 
 const origin = process.env.PREVIEW_URL || "http://127.0.0.1:4175";
 const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage();
+const context = await browser.newContext();
+const page = await context.newPage();
 let failures = 0;
 try {
   for (const route of ["/", "/journeys/tripiva-rome-three-days-2026"]) {
