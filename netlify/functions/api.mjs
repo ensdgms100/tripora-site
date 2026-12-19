@@ -206,11 +206,19 @@ function normalizedEntry(body, id, image) {
     title: cleanText(body.title, 90),
     excerpt: cleanText(body.excerpt, 150),
     story: cleanText(body.story, 12000),
+    transportNotes: cleanText(body.transportNotes, 3000),
+    foodNotes: cleanText(body.foodNotes, 3000),
+    fieldNotes: cleanText(body.fieldNotes, 3000),
+    practicalNotes: cleanText(body.practicalNotes, 3000),
     countryEn: cleanText(body.countryEn, 60),
     cityEn: cleanText(body.cityEn, 70),
     titleEn: cleanText(body.titleEn, 90),
     excerptEn: cleanText(body.excerptEn, 150),
     storyEn: cleanText(body.storyEn, 12000),
+    transportNotesEn: cleanText(body.transportNotesEn, 3000),
+    foodNotesEn: cleanText(body.foodNotesEn, 3000),
+    fieldNotesEn: cleanText(body.fieldNotesEn, 3000),
+    practicalNotesEn: cleanText(body.practicalNotesEn, 3000),
     instagramUrl: cleanText(body.instagramUrl, 500),
     guide: Boolean(body.guide),
     guideDays: Math.max(0, Math.min(30, Math.floor(Number(body.guideDays) || 0))),
@@ -240,17 +248,19 @@ function validateEntry(entry) {
 
 async function storeImage(db, imageData) {
   if (typeof imageData !== "string") return null;
-  const match = imageData.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+  const match = imageData.match(/^data:image\/(jpeg|webp);base64,([A-Za-z0-9+/=]+)$/);
   if (!match) throw Object.assign(new Error("Fotoğraf biçimi desteklenmiyor."), { status: 400 });
-  const bytes = Buffer.from(match[1], "base64");
+  const extension = match[1] === "webp" ? "webp" : "jpg";
+  const contentType = match[1] === "webp" ? "image/webp" : "image/jpeg";
+  const bytes = Buffer.from(match[2], "base64");
   if (!bytes.length || bytes.length > 5 * 1024 * 1024) throw Object.assign(new Error("Fotoğraf boyutu çok büyük."), { status: 413 });
-  const filename = `trip-${randomBytes(16).toString("hex")}.jpg`;
-  await db.set(filename, bytes, { metadata: { contentType: "image/jpeg" } });
+  const filename = `trip-${randomBytes(16).toString("hex")}.${extension}`;
+  await db.set(filename, bytes, { metadata: { contentType } });
   return `/api/media/${filename}`;
 }
 
 async function removeImage(db, image) {
-  const match = typeof image === "string" && image.match(/^\/api\/media\/(trip-[a-f0-9]+\.jpg)$/);
+  const match = typeof image === "string" && image.match(/^\/api\/media\/(trip-[a-f0-9]+\.(?:jpg|webp))$/);
   if (match) await db.delete(match[1]);
 }
 
@@ -321,11 +331,12 @@ export default async (request) => {
       }
     }
 
-    const mediaMatch = url.pathname.match(/^\/api\/media\/(trip-[a-f0-9]+\.jpg)$/);
+    const mediaMatch = url.pathname.match(/^\/api\/media\/(trip-[a-f0-9]+\.(?:jpg|webp))$/);
     if (request.method === "GET" && mediaMatch) {
       const image = await db.get(mediaMatch[1], { type: "arrayBuffer" });
       if (!image) return response(404, "Bulunamadı.");
-      return new Response(image, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff" } });
+      const contentType = mediaMatch[1].endsWith(".webp") ? "image/webp" : "image/jpeg";
+      return new Response(image, { headers: { "Content-Type": contentType, "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff" } });
     }
 
     if (url.pathname.startsWith("/api/entries")) {
