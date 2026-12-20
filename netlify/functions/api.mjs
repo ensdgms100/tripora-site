@@ -175,7 +175,25 @@ async function entriesIndex(db) {
     }
     await db.set("meta/guide-editorial-review-2026-12-11-v1", "yes");
   }
-    return ids;
+  // Publish the reviewed city-guide copy from the repository seed to persistent Netlify Blobs.
+  // Limit this one-time migration to records still carrying the previous editorial version,
+  // so any guide edited in the admin after that version is preserved.
+  if (!(await db.get("meta/guide-editorial-review-2026-12-20-v2"))) {
+    const seedById = new Map(SEED_ENTRIES.map((entry) => [entry.id, entry]));
+    const fields = ["story", "storyEn", "guideSources", "guideUpdatedAt", "guideEditorialVersion"];
+    for (const id of ids) {
+      const current = await db.get(`entries/${id}`, { type: "json" });
+      const seed = seedById.get(id);
+      if (!current?.guide || !seed?.guide || seed.guideEditorialVersion !== "2026-12-20-v2") continue;
+      if (current.guideEditorialVersion !== "2026-12-11-v1") continue;
+      for (const key of fields) {
+        if (seed[key] !== undefined) current[key] = seed[key];
+      }
+      await db.setJSON(`entries/${id}`, current);
+    }
+    await db.set("meta/guide-editorial-review-2026-12-20-v2", "yes");
+  }
+  return ids;
 }
 
 async function allEntries(db) {
