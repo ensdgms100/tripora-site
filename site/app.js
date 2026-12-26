@@ -5,7 +5,7 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 
 
 // The address decides the language; only the bare home page falls back to the visitor's last choice.
-const langOf = () => { const q = new URLSearchParams(location.search).get('lang'); return q === 'tr' || q === 'en' ? q : location.pathname.startsWith('/journeys/') ? 'en' : location.pathname === '/' && store.get('tripiva-lang') === 'en' ? 'en' : 'tr'; };
+const langOf = () => { const q = new URLSearchParams(location.search).get('lang'); return q === 'tr' || q === 'en' ? q : location.pathname.startsWith('/admin') || (location.pathname === '/' && store.get('tripiva-lang') === 'tr') ? 'tr' : 'en'; };
 let lang = langOf(), V = window.TRIPIVA.view(lang);
 let places = [], map = null, world = null, mapFailed = false, active = 0, region = '', country = '', homeScroll = 0, route = '';
 const t = k => T[lang][k];

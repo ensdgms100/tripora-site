@@ -12,12 +12,12 @@ const ADS = '<script async src="https://pagead2.googlesyndication.com/pagead/js/
 const json = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 
 function head({ title, text, origin, path, lang, image, robots, extra = "" }) {
-  const link = (l) => esc(origin + href(path, l)), other = path.startsWith("/journeys/") ? "en" : "tr";
+  const link = (l) => esc(origin + href(path, l));
   return `<title>${esc(title)}</title>
 <meta name="description" content="${esc(text)}">
 ${robots ? `<meta name="robots" content="${robots}">` : `<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="${link(lang)}">
-<link rel="alternate" hreflang="tr" href="${link("tr")}"><link rel="alternate" hreflang="en" href="${link("en")}"><link rel="alternate" hreflang="x-default" href="${link(other)}">
+<link rel="alternate" hreflang="tr" href="${link("tr")}"><link rel="alternate" hreflang="en" href="${link("en")}"><link rel="alternate" hreflang="x-default" href="${link("en")}">
 <meta property="og:type" content="${path.startsWith("/journeys/") ? "article" : "website"}"><meta property="og:site_name" content="Tripiva"><meta property="og:locale" content="${lang === "tr" ? "tr_TR" : "en_GB"}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(text)}"><meta property="og:url" content="${link(lang)}">${image ? `<meta property="og:image" content="${esc(new URL(image, origin).href)}"><meta name="twitter:card" content="summary_large_image">` : ""}`}
 ${extra}`;
 }
@@ -47,7 +47,7 @@ function sitemap(places, origin) {
 export default async (request) => {
   const { pathname, searchParams, origin } = new URL(request.url);
   const asked = searchParams.get("lang"), journey = pathname.startsWith("/journeys/");
-  const lang = asked === "tr" || asked === "en" ? asked : journey ? "en" : "tr";
+  const lang = asked === "tr" || pathname === "/admin" ? "tr" : "en";
   const V = view(lang);
   let all, headers = cached();
   try { all = await allPlaces(store()); } catch (error) {

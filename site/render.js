@@ -26,10 +26,10 @@ const T = {
 const REGION = { Avrupa:'Europe', Asya:'Asia', Afrika:'Africa', Amerika:'Americas', Okyanusya:'Oceania' };
 
 const PAGE = /^\/(privacy|terms|editorial)(?:\.html)?$/;
-// City pages are English unless ?lang=tr is present, every other page is Turkish unless ?lang=en is present.
+// Every address is English unless ?lang=tr is present.
 function href(path, lang) {
-  const [, p, hash] = path.match(/^([^?#]*)[^#]*(#.*)?$/), base = p.startsWith('/journeys/') ? 'en' : 'tr';
-  return p + (lang === base ? '' : `?lang=${lang}`) + (hash || '');
+  const [, p, hash] = path.match(/^([^?#]*)[^#]*(#.*)?$/);
+  return p + (lang === 'en' ? '' : `?lang=${lang}`) + (hash || '');
 }
 const url = (p, lang) => href(`/journeys/${p.slug}`, lang);
 const localize = (html, lang) => html.replace(/href="(\/(?:#[\w-]*|(?:privacy|terms|editorial)\.html|journeys\/[\w-]+)?)(?:\?lang=\w+)?(#[\w-]*)?"/g, (_, p, hash = '') => `href="${href(p + hash, lang)}"`);
