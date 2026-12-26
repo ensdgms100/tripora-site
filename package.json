@@ -1,16 +1,17 @@
 {
   "name": "tripora-travel-journal",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Global travel journal website",
+  "type": "module",
+  "description": "Tripiva travel journal and city guides",
   "scripts": {
-    "start": "node server.js",
+    "start": "node scripts/build-netlify.mjs && node server.js",
     "build:netlify": "node scripts/build-netlify.mjs",
     "check:guides": "node scripts/check-guide-content.mjs",
     "check:a11y": "node scripts/check-accessibility.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.4",
-    "sharp": "0.35.5"
+    "@netlify/cache": "^4.2.5"
   }
 }

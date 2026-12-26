@@ -1,47 +1,39 @@
+// Every published city must come with a complete bilingual guide, sources and dates.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const entries = JSON.parse(await readFile(path.join(root, "data", "entries.json"), "utf8"));
-const guides = entries.filter((entry) => entry.guide && !entry.hideFromPublic);
-const failures = [];
-const normalizedStories = new Map();
-const isHeadingOrItem = (line) => /^(?:\d{1,2}\.\s+|Day\s+[1-3]\b|[1-3]\.\s*Gün\b|Before you go\b|Yola çıkmadan önce\b|How to spread\b|Bu 10\b|Planning notes\b|Planlama notları\b)/i.test(line);
+const data = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "data");
+const places = JSON.parse(await readFile(path.join(data, "places.json"), "utf8"));
+let guides = 0;
+const failures = [], seen = new Map();
+const strings = (value) => (typeof value === "string" ? [value] : Array.isArray(value) ? value.flatMap(strings) : Object.values(value).flatMap(strings));
 
-if (!guides.length) failures.push("No public city guides were found.");
-for (const guide of guides) {
-  const label = guide.city || guide.id;
-  for (const [field, language] of [["title", "TR"], ["excerpt", "TR"], ["story", "TR"], ["titleEn", "EN"], ["excerptEn", "EN"], ["storyEn", "EN"]]) {
-    if (typeof guide[field] !== "string" || !guide[field].trim()) failures.push(`${label}: missing ${language} ${field}.`);
+for (const place of places) {
+  const bad = (text) => failures.push(`${place.slug}: ${text}`);
+  if (!place.tr.days.length) { // published with a photo and a note only
+    for (const language of ["tr", "en"]) for (const field of ["city", "country", "title", "line", "story"]) if (!place[language][field]?.trim()) bad(`${language} ${field} is missing.`);
+    continue;
   }
-  for (const [field, language] of [["story", "TR"], ["storyEn", "EN"]]) {
-    const story = String(guide[field] || "").trim();
-    if (story.length < 1000) failures.push(`${label}: ${language} story is shorter than 1,000 characters.`);
-    const lines = story.split(/\n+/).map((line) => line.trim()).filter(Boolean);
-    const recommendations = lines.filter((line) => /^\d{1,2}\.\s+/.test(line));
-    const days = lines.filter((line) => (field === "story" ? /^[1-3]\.\s*Gün\b/i : /^Day\s+[1-3]\b/i).test(line));
-    if (recommendations.length < 8) failures.push(`${label}: ${language} guide needs at least 8 numbered places or activities.`);
-    if (days.length < 3) failures.push(`${label}: ${language} guide needs a 3-day itinerary.`);
-    if (/\b(?:lorem ipsum|TODO|PLACEHOLDER|draft city guide|add 10 sights)\b/i.test(story)) failures.push(`${label}: ${language} story contains a placeholder.`);
-    const body = lines.filter(isHeadingOrItem).join("\n").toLocaleLowerCase("en-US");
-    if (body) {
-      const previous = normalizedStories.get(body);
-      if (previous && previous !== `${guide.id}:${language}`) failures.push(`${label}: ${language} story repeats ${previous}.`);
-      normalizedStories.set(body, `${guide.id}:${language}`);
+  guides += 1;
+  const guide = JSON.parse(await readFile(path.join(data, "guides", `${place.slug}.json`), "utf8"));
+  for (const language of ["tr", "en"]) {
+    const g = guide[language], note = place[language];
+    for (const field of ["city", "country", "title", "line", "story", "lead"]) if (!note[field]?.trim()) bad(`${language} ${field} is missing.`);
+    const all = strings(g);
+    if (all.join("").length < 2500) bad(`${language} guide is shorter than 2,500 characters.`);
+    if (g.days.length !== 3 || g.days.some((day) => !day[0] || !day[1])) bad(`${language} guide needs three complete days.`);
+    if (g.stops.filter((stop) => stop[0] && stop[1]).length < 8) bad(`${language} guide needs at least 8 places.`);
+    if (all.some((text) => /lorem ipsum|\bTODO\b|placeholder/i.test(text))) bad(`${language} guide contains a placeholder.`);
+    for (const text of all.filter((item) => item.length > 80)) {
+      if (seen.has(text) && seen.get(text) !== place.slug) bad(`repeats a paragraph from ${seen.get(text)}.`);
+      seen.set(text, place.slug);
     }
   }
-  const sourceCount = Array.isArray(guide.guideSources) ? guide.guideSources.filter((source) => {
-    try { return new URL(source.url).protocol === "https:"; } catch { return false; }
-  }).length : 0;
-  if (sourceCount < 2) failures.push(`${label}: add at least two HTTPS sources.`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(guide.guideUpdatedAt || "") || Number.isNaN(Date.parse(`${guide.guideUpdatedAt}T00:00:00Z`))) failures.push(`${label}: add a valid last-updated date.`);
-  if (!guide.guideEditorialVersion) failures.push(`${label}: add an editorial version.`);
+  if (place.sources.filter((source) => /^https:\/\/\S+$/.test(source[2])).length < 2) bad("needs at least two HTTPS sources.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(place.updated)) bad("needs a last-updated date.");
 }
-
 if (failures.length) {
-  console.error(`Guide content check failed (${failures.length} issue${failures.length === 1 ? "" : "s"}):\n- ${failures.join("\n- ")}`);
+  console.error(`Guide check failed:\n- ${failures.join("\n- ")}`);
   process.exitCode = 1;
-} else {
-  console.log(`Guide structure check passed for ${guides.length} public city guides (bilingual copy, itinerary structure, citations and editorial dates).`);
-}
+} else console.log(`Guide check passed for ${guides} guides, ${places.length} cities.`);

@@ -9,16 +9,17 @@
 [build.environment]
   NODE_VERSION = "22"
 
-[[edge_functions]]
-function = "country-directory"
-path = "/"
+[[headers]]
+  for = "/photos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
 
-[[edge_functions]]
-function = "story-page"
-path = "/journeys/*"
+[[headers]]
+  for = "/geo/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
 
-[[edge_functions]]
-function = "sitemap"
-path = "/sitemap.xml"
-
-
+[[headers]]
+  for = "/uploads/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

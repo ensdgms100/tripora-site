@@ -1,0 +1,4 @@
+node_modules/
+public/
+.lighthouseci/
+netlify/lib/generated.mjs

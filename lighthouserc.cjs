@@ -3,7 +3,7 @@ module.exports = {
     collect: {
       url: [
         "http://127.0.0.1:4175/",
-        "http://127.0.0.1:4175/journeys/tripiva-rome-three-days-2026",
+        "http://127.0.0.1:4175/journeys/rome",
       ],
       numberOfRuns: 1,
       settings: { preset: "desktop", chromeFlags: "--no-sandbox --disable-dev-shm-usage" },

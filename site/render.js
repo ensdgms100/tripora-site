@@ -1,0 +1,88 @@
+// Şehir sayfalarının HTML'i. Hem tarayıcıda (app.js) hem sunucuda (netlify/functions/pages.mjs) aynı kod çalışır.
+globalThis.TRIPIVA = (() => {
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T = {
+  tr: { homeTitle:'Tripiva | Gezi fotoğrafları ve şehir rehberleri', homeText:'Gezdiğim şehirlerden kendi çektiğim fotoğraflar, kısa notlar ve üç günlük planlarla ayrıntılı şehir rehberleri.', placeTitle:g=>`${g} gezi rehberi: üç günlük plan | Tripiva`, skip:'İçeriğe geç', navLabel:'Ana menü', navJourneys:'Şehirler', navMap:'Harita', navGuides:'Rehberler', navAbout:'Hakkında', navContact:'İletişim', menu:'Menü',
+    h1:'Dünyadan hikâyeler', intro:(c,k)=>`${c} yer, ${k} ülke. Kendi çektiğim fotoğraflar, kısa notlar ve ayrıntılı şehir rehberleri.`,
+    stripLabel:'Şehir fotoğrafları, yeniden eskiye', stripHint:'Bir şeride dokun, şehir açılsın.', prev:'Önceki şehir', next:'Sonraki şehir', open:c=>`${c} sayfasını aç`,
+    mapTitle:'Gezdiğim yerler', mapIntro:'Bir şehre dokunup sayfasını aç ya da bir ülkeye dokunup fotoğrafları süz.', mapLabel:'Gezilen ülke ve şehirlerin haritası', mapFail:'Harita yüklenemedi. Ülkeyi aşağıdaki listeden seçebilirsin.',
+    journeysTitle:'Şehirler', filterLabel:'Kıtaya göre süz', search:'Şehir ya da ülke ara', all:'Tümü', found:n=>`${n} şehir`, clear:'Süzgeci kaldır', empty:'Bu aramaya uyan şehir yok. Başka bir ad dene ya da süzgeci kaldır.',
+    flightTitle:'Rotam', flightIntro:'İlk fotoğraftan sonuncusuna, sırayla. Dünyayı sürükleyip çevirebilirsin.', play:'Oynat', pause:'Durdur', overview:'Tüm dünya', closer:'Rotaya dön', zoomIn:'Yakınlaştır', zoomOut:'Uzaklaştır', instaText:'Yeni yolculukların fotoğrafları için beni Instagram’da takip et.', instaGo:'Instagram’da takip et', instaQr:'Telefonunla okut', instaPlace:'Bu yolculuğun devamı için Instagram: @ensdgms', range:'Yolculukta bir durak seç', countryPick:'Ülkeye göre süz', anyCountry:'Tüm ülkeler', motionOn:'Animasyonları aç', motionOff:'Animasyonları durdur', credits:'Açık kaynaklar',
+    planTitle:'Üç günün var. Nereye?', day:n=>`${n}. gün`, planLink:c=>`${c} rehberinin tamamı`,
+    aboutTitle:'Fotoğraflar benim, rehberler araştırma', about1:'Tripiva kişisel gezi notlarını ve araştırmaya dayalı şehir rehberlerini bir araya getiriyor. Notlar gerçek yolculuklardan kalan yerleri ve anları saklıyor. Rehberler ise plan yapmaya başlamak için.', about2:'Açılış saatleri, biletler ve ulaşım değişebilir; yola çıkmadan önce resmî kaynaklardan doğrula. Tripiva bağımsız bir kişisel projedir. İleride sponsorlu içerik olursa açıkça işaretlenir.',
+    contactTitle:'Bir sorun mu var? Yaz bana.', contactIntro:'Yolculuklarla ilgili merak ettiklerini bu formdan gönderebilirsin.', fName:'Adın', fEmail:'E-posta adresin', fMessage:'Mesajın', fNote:'Mesajın ve e-posta adresin, yanıt verebilmem için saklanır.', fSend:'Mesajı gönder', fSending:'Gönderiliyor…', fSent:'Mesajın bana ulaştı. Teşekkürler.', fFail:'Mesaj gönderilemedi. Biraz sonra tekrar dene.',
+    privacy:'Gizlilik', foot:'Dünya dolusu hikâye, yolculuk yolculuk.', back:'Tüm şehirler', guide:c=>`${c} rehberi`, know:'Gitmeden önce bil', three:'Üç gün, sırayla', parts:['Sabah','Öğleden sonra','Akşam'], stops:'Görmeye değer', eat:'Ne yenir', half:'Yarım günün varsa', sources:'Kaynaklar', onMap:'Haritada aç', jump:'Sayfada atla', how:'Nasıl hazırlanıyor?', gallery:'Bu yolculuktan', instaPost:'Bu fotoğrafı Instagram’da gör', guideFail:'Rehber yüklenemedi. Sayfayı yenileyip tekrar dene.', draft:'Taslak. Bu sayfayı yalnızca sen görüyorsun.', missing:'Bu sayfa bulunamadı', missingText:'Adres değişmiş ya da şehir yayından kalkmış olabilir. Tüm şehirlere ana sayfadan ulaşabilirsin.', terms:'Kullanım koşulları', editorial:'Rehberler nasıl hazırlanıyor', admin:'Yönetim', research:'Bu rehber araştırmaya dayanır, kişisel deneyim iddiası taşımaz.', updated:'Son güncelleme', more:'Sıradaki şehirler', other:'EN', otherLabel:'Switch to English', fail:'Şehirler yüklenemedi. Sayfayı yenileyip tekrar dene.' },
+  en: { homeTitle:'Tripiva | Travel photos and city guides', homeText:'My own travel photos, short notes and detailed city guides with three-day plans.', placeTitle:g=>`${g} travel guide: a three-day plan | Tripiva`, skip:'Skip to content', navLabel:'Main menu', navJourneys:'Cities', navMap:'Map', navGuides:'Guides', navAbout:'About', navContact:'Contact', menu:'Menu',
+    h1:'Stories from afar', intro:(c,k)=>`${c} places, ${k} countries. My own photos, short notes and detailed city guides.`,
+    stripLabel:'City photos, newest first', stripHint:'Tap a slice to open the city.', prev:'Previous city', next:'Next city', open:c=>`Open the ${c} page`,
+    mapTitle:'Places I have been', mapIntro:'Tap a city to open its page, or tap a country to filter the photos.', mapLabel:'Map of visited countries and cities', mapFail:'The map could not load. Pick a country from the list.',
+    journeysTitle:'Cities', filterLabel:'Filter by continent', search:'Search a city or country', all:'All', found:n=>`${n} ${n===1?'city':'cities'}`, clear:'Clear filter', empty:'No city matches this search. Try another name or clear the filter.',
+    flightTitle:'My route', flightIntro:'From the first photo to the latest, in order. Drag the globe to turn it.', play:'Play', pause:'Pause', overview:'Whole world', closer:'Back to the route', zoomIn:'Zoom in', zoomOut:'Zoom out', instaText:'Follow me on Instagram for photos from new journeys.', instaGo:'Follow on Instagram', instaQr:'Scan with your phone', instaPlace:'More from my travels on Instagram: @ensdgms', range:'Pick a stop on the route', countryPick:'Filter by country', anyCountry:'All countries', motionOn:'Turn animations on', motionOff:'Stop animations', credits:'Open-source credits',
+    planTitle:'You have three days. Where to?', day:n=>`Day ${n}`, planLink:c=>`Full ${c} guide`,
+    aboutTitle:'My photos, researched guides', about1:'Tripiva brings together personal travel notes and researched city guides. The notes keep places and moments from real journeys. The guides are a starting point for planning.', about2:'Opening hours, tickets and transport can change, so confirm them with official sources before you travel. Tripiva is an independent personal project. Any future sponsored content will be clearly marked.',
+    contactTitle:'Have a question? Write to me.', contactIntro:'Use this form to ask me anything about the journeys.', fName:'Your name', fEmail:'Your email address', fMessage:'Your message', fNote:'Your message and email address are stored so I can reply.', fSend:'Send message', fSending:'Sending…', fSent:'Your message reached me. Thank you.', fFail:'The message could not be sent. Please try again in a little while.',
+    privacy:'Privacy', foot:'A world of stories, one journey at a time.', back:'All cities', guide:c=>`${c} guide`, know:'Know before you go', three:'Three days, in order', parts:['Morning','Afternoon','Evening'], stops:'Worth seeing', eat:'What to eat', half:'With half a day', sources:'Sources', onMap:'Open in maps', jump:'Jump to', how:'How is it made?', gallery:'From this journey', instaPost:'See this photo on Instagram', guideFail:'The guide could not load. Refresh the page to try again.', draft:'Draft. Only you can see this page.', missing:'Page not found', missingText:'The address may have changed or the city may be offline. You can reach every city from the home page.', terms:'Terms of use', editorial:'How the guides are made', admin:'Admin', research:'This guide is based on research and does not claim first-hand experience.', updated:'Last updated', more:'Next cities', other:'TR', otherLabel:'Türkçeye geç', fail:'The cities could not load. Refresh the page to try again.' }
+};
+const REGION = { Avrupa:'Europe', Asya:'Asia', Afrika:'Africa', Amerika:'Americas', Okyanusya:'Oceania' };
+
+const PAGE = /^\/(privacy|terms|editorial)(?:\.html)?$/;
+// City pages are English unless ?lang=tr is present, every other page is Turkish unless ?lang=en is present.
+function href(path, lang) {
+  const [, p, hash] = path.match(/^([^?#]*)[^#]*(#.*)?$/), base = p.startsWith('/journeys/') ? 'en' : 'tr';
+  return p + (lang === base ? '' : `?lang=${lang}`) + (hash || '');
+}
+const url = (p, lang) => href(`/journeys/${p.slug}`, lang);
+const localize = (html, lang) => html.replace(/href="(\/(?:#[\w-]*|(?:privacy|terms|editorial)\.html|journeys\/[\w-]+)?)(?:\?lang=\w+)?(#[\w-]*)?"/g, (_, p, hash = '') => `href="${href(p + hash, lang)}"`);
+
+const src = (p, w = 480) => p.img ? (w > 480 ? p.img : p.imgSmall || p.img) : p.isNew ? NOPIC : `/photos/${p.slug}-${w}.webp`;
+const NOPIC = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 3 4%22%3E%3Cpath fill=%22%238a949c%22 d=%22M0 0h3v4H0z%22/%3E%3C/svg%3E';
+// Accent- and dotted-i-insensitive, so "istanbul", "Istanbul" and "İSTANBUL" all match.
+const fold = s => s.replace(/[İIı]/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const mapUrl = (p, name) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name}, ${p.en.city || p.tr.city}`)}`;
+const out = (href, text, cls = '') => /^https:\/\//.test(href) ? `<a${cls && ` class="${cls}"`} href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : '';
+const PROFILE = 'https://www.instagram.com/ensdgms/';
+
+// A city can also be published with only its photo and note; then it has no guide.
+const guided = p => !!p.tr.days?.[0]?.[0];
+
+// Everything here depends on the language: TRIPIVA.view('tr').card(place)
+function view(lang) {
+const t = k => T[lang][k];
+const loc = p => p[lang];
+const gname = p => loc(p).guide || loc(p).city;
+const link = path => esc(href(path, lang));
+const month = d => new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', { month:'long', year:'numeric' }).format(new Date(+d.slice(0, 4), +d.slice(5) - 1, 15));
+const days = p => loc(p).days.map(([h, ...b], i) => `<li><b>${esc(t('day')(i + 1))}</b><h3>${esc(h)}</h3><dl>${b.map((x, k) => x ? `<dt>${esc(t('parts')[k])}</dt><dd>${esc(x)}</dd>` : '').join('')}</dl></li>`).join('');
+function guideBody(p, g) {
+  const updated = new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', { dateStyle:'long', timeZone:'UTC' }).format(new Date(p.updated + 'T00:00:00Z'));
+  const pairs = (list, f) => list.filter(x => x[0]).map(f).join('');
+  const jumps = [['g-days', 'three'], ['g-stops', 'stops'], ['g-eat', 'eat'], ['g-know', 'know'], ['g-src', 'sources']];
+  return `<section class="wrap guide"><div class="guide-main"><h2>${esc(t('guide')(gname(p)))}</h2><p class="lead">${esc(g.lead)}</p>${g.intro.map(x => `<p class="read">${esc(x)}</p>`).join('')}
+  <p class="half"><b>${esc(t('half'))}</b> ${esc(g.half.replace(/^(Yarım günün varsa|With half a day,?)\s*/, '').replace(/^./, c => c.toLocaleUpperCase(lang)))}</p></div>
+  <aside><dl>${pairs(g.facts, ([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`)}</dl><div class="jumps" role="group" aria-label="${esc(t('jump'))}">${jumps.map(([i, k]) => `<button type="button" data-jump="${i}">${esc(t(k))}</button>`).join('')}</div></aside></section>
+  <section class="plan inpage" id="g-days"><div class="wrap"><h2>${esc(t('three'))}</h2><ol class="days">${days(p)}</ol></div></section>
+  <section class="wrap" id="g-stops"><h2>${esc(t('stops'))}</h2><ul class="stops">${pairs(g.stops, ([h, b]) => `<li><h3>${esc(h)}</h3><p>${esc(b)}</p>${out(mapUrl(p, h), t('onMap'), 'maplink')}</li>`)}</ul></section>
+  ${g.extra[0] ? `<section class="extra"><div class="wrap"><h2>${esc(g.extra[0])}</h2><p>${esc(g.extra[1])}</p></div></section>` : ''}
+  <section class="wrap duo"><div id="g-eat"><h2>${esc(t('eat'))}</h2><dl>${pairs(g.eat, ([h, b]) => `<dt>${esc(h)}</dt><dd>${esc(b)}</dd>`)}</dl></div><div id="g-know"><h2>${esc(t('know'))}</h2><dl>${pairs(g.know, ([h, b]) => `<dt>${esc(h)}</dt><dd>${esc(b)}</dd>`)}</dl></div></section>
+  <section class="wrap sources" id="g-src"><h2>${esc(t('sources'))}</h2><ul>${p.sources.map(s => out(s[2], (lang === 'tr' ? s[0] : s[1]) || s[2])).filter(Boolean).map(a => `<li>${a}</li>`).join('')}</ul><p class="small">${esc(t('research'))} <a href="${link('/editorial.html')}">${esc(t('how'))}</a> ${esc(t('updated'))}: ${esc(updated)}.</p></section>`;
+}
+const card = (p, big) => `<a class="card" href="${esc(url(p, lang))}"><span class="ph" data-s="${p.slug}"><img src="${src(p, big === true ? 1080 : 480)}" alt="" loading="lazy" decoding="async" width="480" height="640"></span><span class="city">${esc(loc(p).city)}</span><small>${esc(loc(p).title)}</small></a>`;
+const cards = list => list.map((p, i) => card(p, !i)).join('');
+const intro = places => t('intro')(places.length, new Set(places.map(p => p.en.country)).size);
+
+// `g` is the guide text; without it (still loading) only the short introduction is shown.
+function placePage(p, places, g) {
+  const l = loc(p), i = Math.max(0, places.findIndex(x => x.slug === p.slug)), next = [1, 2, 3, 4].map(n => places[(i + n) % places.length]).filter((x, n, a) => x && x.slug !== p.slug && a.indexOf(x) === n);
+  return `<article data-place="${esc(p.slug)}-${lang}">
+  <div class="place-top"><div class="wrap"><div>${p.hidden ? `<p class="draft">${esc(t('draft'))} <a href="/admin">${esc(t('admin'))}</a></p>` : `<a class="back" href="${link('/#journeys')}">${esc(t('back'))}</a>`}<h1 tabindex="-1">${esc(l.city)}</h1><p>${esc(l.country)}, ${month(p.date)}</p><h2>${esc(l.title)}</h2><p class="story">${esc(l.story)}</p><p>${out(p.insta || PROFILE, t(p.insta ? 'instaPost' : 'instaPlace'), 'back')}</p></div><div class="ph" id="shot"><img src="${esc(src(p, 1080))}" alt="${esc((lang === 'tr' && p.alt) || l.line || l.city)}" width="1080" height="1440" fetchpriority="high"></div></div></div>
+  ${p.more?.length ? `<section class="wrap gallery"><h2>${esc(t('gallery'))}</h2><div>${p.more.map(m => `<img src="${esc(m)}" alt="${esc(l.city)}" loading="lazy">`).join('')}</div></section>` : ''}
+  ${!guided(p) ? '' : `<div id="guide-body">${g ? guideBody(p, g[lang]) : `<section class="wrap guide"><div class="guide-main"><h2>${esc(t('guide')(gname(p)))}</h2><p class="lead">${esc(l.lead || '')}</p></div></section>`}</div>`}
+  ${next.length ? `<section class="wrap more"><h2>${esc(t('more'))}</h2><div class="grid">${next.map(x => card(x)).join('')}</div></section>` : ''}</article>`;
+}
+const textPage = (title, html) => `<article class="wrap legal"><a class="back" href="${link('/')}">tripiva</a><h1 tabindex="-1">${esc(title)}</h1>${localize(html, lang)}</article>`;
+const missing = () => textPage(t('missing'), `<p class="lead">${esc(t('missingText'))}</p>`);
+const title = (kind, x) => kind === 'place' ? (guided(x) ? t('placeTitle')(gname(x)) : `${loc(x).city}, ${loc(x).country} | Tripiva`) : kind === 'text' ? `${x} | Tripiva` : t('homeTitle');
+return { t, loc, gname, month, days, guideBody, card, cards, intro, placePage, textPage, missing, title };
+}
+return { T, REGION, PAGE, guided, esc, fold, src, href, url, localize, view };
+})();

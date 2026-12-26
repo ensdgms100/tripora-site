@@ -1,37 +1,23 @@
 # Tripiva
 
-Japon esintili global gezi günlüğü: ziyaretçi sayfası, Türkçe/İngilizce dil seçimi, yönetici girişi ve sunucuda saklanan yolculuk kayıtları.
+Gezi fotoğrafları, kısa notlar ve ayrıntılı şehir rehberleri. Türkçe ve İngilizce. Adres: https://tripiva.online
 
-## Çalıştırma
+## Bilgisayarda denemek
 
-Windows'ta `Baslat.bat` dosyasına çift tıklayın. Siyah sunucu penceresi açık kalsın; site tarayıcıda kendiliğinden açılır. Siteyi kapatmak için sunucu penceresini kapatın. İlk çalıştırmada örnek gezi kayıtları `data/entries.json` dosyasına yazılır; yüklenen fotoğraflar `data/uploads` klasöründe tutulur.
+Node.js 22 veya üstü gerekir. Bu klasörde önce `npm install`, sonra `npm start` çalıştır ve http://localhost:4175 adresini aç. Bu önizleme bellekte çalışır, canlı siteye hiçbir şey yazmaz. Yönetim panelini de denemek istersen `ADMIN_USERNAME` ve `ADMIN_PASSWORD` ortam değişkenlerini kendi seçtiğin deneme değerleriyle ver.
 
-Elle çalıştırmak isterseniz bilgisayarda Node.js kurulu olmalı. Bu klasörde terminal açıp `npm start` çalıştırın, sonra `http://localhost:4173` adresini açın.
+## Klasörler
 
-## Türkçe ve İngilizce hikâyeler
+- `site/`: tasarım, animasyonlar, harita ve kapak fotoğrafları.
+- `data/places.json` ve `data/guides/`: 27 şehrin ilk içeriği.
+- `data/entries.json`: eski sitenin ilk içeriği. Taşıma sırasında sonradan yapılan düzenlemeleri tanımak için durur.
+- `netlify/functions/pages.mjs`: sayfaları hazır hâlde gönderir (şehirler, gizlilik, site haritası).
+- `netlify/functions/api.mjs`: şehirler, fotoğraf yükleme, mesajlar ve giriş.
 
-Ziyaretçiler sayfanın üst kısmındaki `TR / EN` düğmesiyle dili değiştirebilir. Bir gezi notu eklerken Türkçe metinlerin yanında isteğe bağlı İngilizce başlık, kısa tanıtım ve hikâye alanları da bulunur. İngilizce alanları boş bırakırsanız İngilizce sayfada Türkçe metin gösterilir.
+## Yönetim
 
-## Yönetici girişi
+Panel `/admin` adresinde. Kullanıcı adı ve şifre Netlify proje ayarlarındaki `ADMIN_USERNAME` ve `ADMIN_PASSWORD` değerlerinden gelir ve bir sonraki yayında geçerli olur. Şifreyi bu depoya yazma. Panelden kaydedilenler Netlify Blobs'ta kalır, yeni yayınlar onları değiştirmez.
 
-- Kullanıcı adı: `admin`
-- İlk açılış şifresi: `gezi2026`
+## Eski siteye dönmek
 
-Yayına almadan önce sunucuda `ADMIN_USERNAME` ve `ADMIN_PASSWORD` ortam değişkenlerini kendi bilgilerinizle değiştirin. HTTPS arkasında çalıştırırken güvenli çerez için `COOKIE_SECURE=1` ayarlayın.
-
-## İletişim mesajları
-
-Ziyaretçiler ana sayfadaki İletişim bölümünden ad, e-posta adresi ve mesaj gönderebilir. Mesajlar `data/messages.json` dosyasına kaydedilir ve yönetim panelindeki **Gelen mesajlar** bölümünde görünür. Bu form e-posta bildirimi göndermez; yeni mesajlar için yönetim panelini kontrol edin.
-
-## Netlify ile ücretsiz yayınlama
-
-Proje Netlify için de hazırlandı. Netlify Functions, site API'sini çalıştırır; Netlify Blobs gezi notlarını, yeni yüklenen fotoğrafları ve ziyaretçi mesajlarını kalıcı olarak saklar. İlk Netlify derlemesi mevcut `data/entries.json` içeriğini ve fotoğrafları siteye taşır. Sonraki yönetim paneli değişiklikleri Blobs'ta kalır.
-
-1. Proje klasörünü GitHub'da **özel (private)** bir depoya yükleyin.
-2. Netlify'a giriş yapıp **Add new project → Import an existing project** seçin ve GitHub deposunu bağlayın.
-3. Yayına almadan önce Netlify proje ayarlarında `ADMIN_USERNAME` ve `ADMIN_PASSWORD` ortam değişkenlerini kendiniz belirleyin.
-4. **Deploy** düğmesine basın. Netlify ayarları `netlify.toml` dosyasından alır.
-
-Ücretsiz planın aylık kullanım sınırı vardır. Sınır aşılırsa site sonraki dönem başlayana kadar duraklayabilir. Ödeme bilgisi eklemeden veya ücretli plana geçmeden ücretsiz kullanabilirsiniz. Fotoğraflar gezi günlüğünüzde herkese açık görüneceği için yalnızca paylaşmak istediğiniz görselleri yükleyin.
-
-`render.yaml` eski Render seçeneği için duruyor; Netlify ile yayınlarken gerekmez.
+Eski site `eski-tripiva` dalında duruyor. Yeni site eski kayıtları (`entries/*`) değiştirmez, şehirleri ayrı yerde (`places/*`) tutar. Geri dönmek için Netlify'da Deploys sayfasından eski yayını aç ve "Publish deploy" düğmesine bas.

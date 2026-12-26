@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--head-->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/api/places" as="fetch" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#content" data-t="skip">İçeriğe geç</a>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="tripiva"><svg class="lily" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="fill-petal" gradientUnits="userSpaceOnUse" x1="24" y1="23" x2="24" y2="8"><stop offset="0" stop-color="currentColor" stop-opacity=".95"/><stop offset=".45" stop-color="currentColor" stop-opacity=".4"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="petal" style="--a:180deg;--b:14deg;--i:0" d="M24 25C17 21 16 12 24 4c3 8 3 15 0 21Z"/><path class="petal" style="--a:120deg;--b:24deg;--i:1" d="M24 25C17 21 16 12 24 4c3 8 3 15 0 21Z"/><path class="petal" style="--a:240deg;--b:-24deg;--i:2" d="M24 25C17 21 16 12 24 4c3 8 3 15 0 21Z"/><path class="petal" style="--a:60deg;--b:16deg;--i:3" d="M24 25C17 21 16 12 24 4c3 8 3 15 0 21Z"/><path class="petal" style="--a:300deg;--b:-16deg;--i:4" d="M24 25C17 21 16 12 24 4c3 8 3 15 0 21Z"/><path class="petal" style="--a:0deg;--b:0deg;--i:5" d="M24 25C17 21 16 12 24 4c3 8 3 15 0 21Z"/><g transform="rotate(30 24 24)"><path class="stamen" style="--i:0" d="M24 24V14.5"/><circle class="tip" style="--i:0" cx="24" cy="13.6" r="1.3"/></g><g transform="rotate(90 24 24)"><path class="stamen" style="--i:1" d="M24 24V14.5"/><circle class="tip" style="--i:1" cx="24" cy="13.6" r="1.3"/></g><g transform="rotate(150 24 24)"><path class="stamen" style="--i:2" d="M24 24V14.5"/><circle class="tip" style="--i:2" cx="24" cy="13.6" r="1.3"/></g><g transform="rotate(210 24 24)"><path class="stamen" style="--i:3" d="M24 24V14.5"/><circle class="tip" style="--i:3" cx="24" cy="13.6" r="1.3"/></g><g transform="rotate(270 24 24)"><path class="stamen" style="--i:4" d="M24 24V14.5"/><circle class="tip" style="--i:4" cx="24" cy="13.6" r="1.3"/></g><g transform="rotate(330 24 24)"><path class="stamen" style="--i:5" d="M24 24V14.5"/><circle class="tip" style="--i:5" cx="24" cy="13.6" r="1.3"/></g></svg><span class="word" aria-hidden="true"><span><b style="--i:0">t</b></span><span><b style="--i:1">r</b></span><span><b style="--i:2">i</b></span><span><b style="--i:3">p</b></span><span><b style="--i:4">i</b></span><span><b style="--i:5">v</b></span><span><b style="--i:6">a</b></span></span></a>
+  <nav id="nav" data-a="navLabel" aria-label="Ana menü">
+    <a href="/#journeys" data-t="navJourneys">Şehirler</a>
+    <a href="/#map" data-t="navMap">Harita</a>
+    <a href="/#guides" data-t="navGuides">Rehberler</a>
+    <a href="/#about" data-t="navAbout">Hakkında</a>
+    <a href="/#contact" data-t="navContact">İletişim</a>
+  </nav>
+  <div class="tools">
+    <a class="ig" href="https://www.instagram.com/ensdgms/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @ensdgms"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></svg></a>
+    <button type="button" id="lang"></button>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="nav" data-t="menu">Menü</button>
+  </div>
+</header>
+
+<main id="content" tabindex="-1">
+<div id="home-view">
+  <section class="hero" id="home">
+    <div class="hero-top wrap">
+      <div>
+        <h1 data-t="h1">Dünyadan hikâyeler</h1>
+        <p class="hero-intro" id="hero-intro"><!--intro--></p>
+      </div>
+      <div class="now" id="now" aria-live="polite"></div>
+    </div>
+    <div class="strip wrap" id="strip" role="group" data-a="stripLabel" aria-label="Şehir fotoğrafları"></div>
+    <div class="strip-foot wrap">
+      <span class="hint" data-t="stripHint">Bir şeride dokun, şehir açılsın.</span>
+      <button type="button" id="motion"></button>
+      <span class="pair"><button type="button" id="prev" data-a="prev" aria-label="Önceki şehir">←</button><button type="button" id="next" data-a="next" aria-label="Sonraki şehir">→</button></span>
+    </div>
+  </section>
+
+  <section class="map-sec" id="map">
+    <div id="sky" hidden>
+      <canvas aria-hidden="true"></canvas>
+      <div class="labels"></div>
+      <div class="sky-top wrap"><h2 data-t="flightTitle">Rotam</h2><p data-t="flightIntro"></p></div>
+      <div class="sky-foot wrap">
+        <div><div class="board" id="sky-board" data-n="10" aria-hidden="true"></div><p id="sky-info"></p></div>
+        <div class="deck">
+          <button type="button" id="sky-play"></button>
+          <input type="range" id="sky-range-o" min="0" max="26" step="1" value="0" data-a="range">
+          <span class="zoom" id="sky-zoom" hidden><button type="button" data-z="-1" data-a="zoomOut">−</button><button type="button" data-z="1" data-a="zoomIn">+</button></span>
+          <button type="button" id="sky-all"></button>
+        </div>
+      </div>
+    </div>
+    <div class="wrap flat" id="flat"><h2 data-t="mapTitle">Gezdiğim yerler</h2><p data-t="mapIntro"></p><div id="mapbox"></div></div>
+  </section>
+
+  <section class="wrap" id="journeys">
+    <div class="bar">
+      <h2 data-t="journeysTitle">Şehirler</h2>
+      <div class="filters" id="filters" role="group" data-a="filterLabel" aria-label="Kıtaya göre süz"></div>
+      <select id="country" data-a="countryPick"></select>
+      <input type="search" id="search" data-p="search" data-a="search" autocomplete="off">
+    </div>
+    <p class="found" id="found" role="status"></p>
+    <div class="grid" id="grid"><!--grid--></div>
+  </section>
+
+  <section class="plan" id="guides">
+    <div class="wrap">
+      <h2><label for="pick" data-t="planTitle">Üç günün var. Nereye?</label></h2>
+      <div class="pickrow"><select id="pick"></select><p id="plan-lead"></p></div>
+      <ol class="days" id="plan-days"></ol>
+      <a class="btn" id="plan-link" href="/#journeys"></a>
+    </div>
+  </section>
+
+  <section class="insta" id="instagram">
+    <div class="wrap">
+      <div class="insta-text">
+        <h2><a href="https://www.instagram.com/ensdgms/" target="_blank" rel="noopener noreferrer">@ensdgms</a></h2>
+        <p data-t="instaText"></p>
+        <div class="insta-go"><a class="btn" href="https://www.instagram.com/ensdgms/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></svg><span data-t="instaGo"></span></a>
+        <figure><svg role="img" aria-label="instagram.com/ensdgms" viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#15181c" d="M2 2.5h7m2 0h1m2 0h1m1 0h1m3 0h2m2 0h7m-29 1h1m5 0h1m9 0h1m5 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m1 0h1m4 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h1m5 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h2m2 0h1m1 0h3m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h3m1 0h1m1 0h4m1 0h1m-21 1h1m2 0h1m1 0h2m1 0h1m2 0h1m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m-24 1h1m1 0h1m1 0h1m4 0h2m2 0h1m1 0h1m4 0h3m2 0h1m2 0h1m-29 1h1m1 0h7m1 0h2m1 0h2m1 0h1m2 0h1m2 0h1m2 0h3m-28 1h1m1 0h4m1 0h1m4 0h2m2 0h1m1 0h3m2 0h2m1 0h2m-27 1h2m1 0h1m1 0h1m4 0h1m2 0h5m1 0h3m2 0h1m1 0h2m-27 1h2m3 0h1m1 0h2m2 0h2m1 0h1m2 0h3m1 0h1m-24 1h1m2 0h4m1 0h2m1 0h4m6 0h1m3 0h4m-28 1h2m1 0h1m3 0h1m1 0h1m6 0h2m2 0h2m2 0h1m1 0h1m-25 1h2m1 0h1m2 0h2m1 0h2m2 0h2m1 0h1m1 0h1m1 0h1m3 0h1m-27 1h1m2 0h2m1 0h1m1 0h1m2 0h3m1 0h1m5 0h2m1 0h1m2 0h1m-29 1h1m3 0h3m1 0h1m5 0h1m7 0h2m3 0h2m-26 1h1m3 0h2m2 0h2m1 0h2m1 0h4m6 0h2m-29 1h1m1 0h1m2 0h2m8 0h2m3 0h5m1 0h1m-19 1h1m1 0h3m1 0h1m1 0h1m2 0h2m3 0h1m1 0h3m-29 1h7m9 0h2m2 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h1m1 0h2m2 0h1m1 0h1m3 0h1m3 0h5m-29 1h1m1 0h3m1 0h1m3 0h3m3 0h2m2 0h5m3 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h2m3 0h3m2 0h1m1 0h4m-28 1h1m1 0h3m1 0h1m2 0h2m3 0h1m1 0h1m1 0h1m2 0h1m2 0h3m1 0h1m-29 1h1m5 0h1m2 0h12m3 0h1m2 0h1m-28 1h7m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m2 0h2m2 0h1"/></svg>
+<figcaption data-t="instaQr"></figcaption></figure></div>
+      </div>
+      <div class="fan" id="fan" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="wrap about" id="about">
+    <h2 data-t="aboutTitle">Fotoğraflar benim, rehberler araştırma</h2>
+    <div>
+      <p data-t="about1"></p>
+      <p data-t="about2"></p>
+      <p><a href="/editorial.html" data-t="editorial"></a></p>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap two">
+      <div>
+        <h2 data-t="contactTitle">Bir sorun mu var? Yaz bana.</h2>
+        <p data-t="contactIntro"></p>
+        <p><a href="https://www.instagram.com/ensdgms/" target="_blank" rel="noopener noreferrer">Instagram: @ensdgms</a></p>
+      </div>
+      <form id="contact-form">
+        <label class="sr" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+        <label for="c-name" data-t="fName">Adın</label><input id="c-name" name="name" maxlength="80" autocomplete="name" required>
+        <label for="c-email" data-t="fEmail">E-posta adresin</label><input id="c-email" name="email" type="email" maxlength="254" autocomplete="email" required>
+        <label for="c-message" data-t="fMessage">Mesajın</label><textarea id="c-message" name="message" maxlength="2000" rows="5" required></textarea>
+        <p class="small"><span data-t="fNote"></span> <a href="/privacy.html" data-t="privacy">Gizlilik</a></p>
+        <button class="btn" type="submit" data-t="fSend">Mesajı gönder</button>
+        <p id="c-status" role="status"></p>
+      </form>
+    </div>
+  </section>
+</div>
+<div id="page-view" hidden><!--page--></div>
+</main>
+
+<footer class="wrap foot">
+  <a class="brand" href="/" aria-label="tripiva"><svg class="lily" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="fill-petal-foot" gradientUnits="userSpaceOnUse" x1="24" y1="23" x2="24" y2="8"><stop offset="0" stop-color="currentColor" stop-opacity=".95"/><stop offset=".45" stop-color="currentColor" stop-opacity=".4"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="petal" style="--a:180deg;--b:14deg;--i:0" d="M24 25C17 21 16 12 24 4c3 8 3 15 0 21Z"/><path class="petal" style="--a:120deg;--b:24deg;--i:1" d="M24 25C17 21 16 12 24 4c3 8 3 15 0 21Z"/><path class="petal" style="--a:240deg;--b:-24deg;--i:2" d="M24 25C17 21 16 12 24 4c3 8 3 15 0 21Z"/><path class="petal" style="--a:60deg;--b:16deg;--i:3" d="M24 25C17 21 16 12 24 4c3 8 3 15 0 21Z"/><path class="petal" style="--a:300deg;--b:-16deg;--i:4" d="M24 25C17 21 16 12 24 4c3 8 3 15 0 21Z"/><path class="petal" style="--a:0deg;--b:0deg;--i:5" d="M24 25C17 21 16 12 24 4c3 8 3 15 0 21Z"/><g transform="rotate(30 24 24)"><path class="stamen" style="--i:0" d="M24 24V14.5"/><circle class="tip" style="--i:0" cx="24" cy="13.6" r="1.3"/></g><g transform="rotate(90 24 24)"><path class="stamen" style="--i:1" d="M24 24V14.5"/><circle class="tip" style="--i:1" cx="24" cy="13.6" r="1.3"/></g><g transform="rotate(150 24 24)"><path class="stamen" style="--i:2" d="M24 24V14.5"/><circle class="tip" style="--i:2" cx="24" cy="13.6" r="1.3"/></g><g transform="rotate(210 24 24)"><path class="stamen" style="--i:3" d="M24 24V14.5"/><circle class="tip" style="--i:3" cx="24" cy="13.6" r="1.3"/></g><g transform="rotate(270 24 24)"><path class="stamen" style="--i:4" d="M24 24V14.5"/><circle class="tip" style="--i:4" cx="24" cy="13.6" r="1.3"/></g><g transform="rotate(330 24 24)"><path class="stamen" style="--i:5" d="M24 24V14.5"/><circle class="tip" style="--i:5" cx="24" cy="13.6" r="1.3"/></g></svg><span class="word" aria-hidden="true"><span><b style="--i:0">t</b></span><span><b style="--i:1">r</b></span><span><b style="--i:2">i</b></span><span><b style="--i:3">p</b></span><span><b style="--i:4">i</b></span><span><b style="--i:5">v</b></span><span><b style="--i:6">a</b></span></span></a>
+  <span data-t="foot">Dünya dolusu hikâye, yolculuk yolculuk.</span>
+  <a href="/editorial.html" data-t="editorial"></a>
+  <a href="/privacy.html" data-t="privacy">Gizlilik</a>
+  <a href="/terms.html" data-t="terms"></a>
+  <a href="/admin" rel="nofollow" data-t="admin"></a>
+  <a href="https://www.instagram.com/ensdgms/" target="_blank" rel="noopener noreferrer">@ensdgms</a>
+  <span>© 2026</span>
+  <details><summary data-t="credits">Kaynaklar</summary><p>three.js (MIT). Depth Anything V2 Small (Apache 2.0). Natural Earth, World Atlas. Terrain: Mapzen/Tilezen Terrain Tiles on AWS (SRTM, GMTED2010, ETOPO1, EU-DEM).</p></details>
+</footer>
+<script src="/three.min.js"></script>
+<script src="/render.js"></script>
+<script src="/fx.js"></script>
+<script src="/pages.js"></script>
+<!--admin-->
+<script src="/app.js"></script>
+</body>
+</html>
