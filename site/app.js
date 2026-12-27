@@ -18,7 +18,7 @@ const tint = c => document.documentElement.style.setProperty('--place', c);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const FX = window.FX || { ok:false };
 let motion = FX.ok && (store.get('tripiva-motion') ?? (calm.matches ? 'off' : 'on')) === 'on';
-let hero = null, sky = null, lens = null, pageLens = null, auto = 0;
+let hero = null, sky = null, lens = null, auto = 0, homeDrawn = false;
 
 // links this page can open without loading a new one
 const local = a => a.origin === location.origin && (a.pathname === '/' || a.pathname.startsWith('/journeys/') || PAGE.test(a.pathname));
@@ -34,7 +34,7 @@ function chrome() {
 function motionLabel() { $('motion').hidden = !FX.ok; $('motion').textContent = t(motion ? 'motionOff' : 'motionOn'); $('motion').classList.toggle('call', !motion); if (sky) skyState(sky.playing, sky.over); }
 
 function drawStrip() {
-  $('strip').innerHTML = places.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="${i === active}" aria-label="${esc(loc(p).city)}, ${esc(loc(p).country)}"><img src="${src(p, i === active ? 1080 : 480)}" alt="" draggable="false"></button>`).join('');
+  $('strip').innerHTML = places.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="${i === active}" aria-label="${esc(loc(p).city)}, ${esc(loc(p).country)}"><img src="${src(p, i === active && !motion ? 1080 : 480)}" alt="" draggable="false"></button>`).join('');
 }
 function drawNow() {
   const p = places[active], l = loc(p);
@@ -50,12 +50,15 @@ function show(i) {
   active = (i + places.length) % places.length;
   const b = list[active];
   b.setAttribute('aria-pressed', 'true');
-  b.firstChild.src = src(places[active], 1080);
+  if (!motion) b.firstChild.src = src(places[active], 1080);
   drawNow(); hero?.select(active);
   const s = $('strip');
   if (s.scrollWidth > s.clientWidth + 4) s.scrollTo({ left: active * 44 - 28, behavior: motion ? 'smooth' : 'auto' });
 }
 
+// The flat map's outlines are only fetched where they are shown: without motion, or on the admin page.
+let mapLoad = null;
+const mapData = () => mapLoad ||= Promise.all([load('/map.json'), load('/world.json')]).then(([m, w]) => { map = m; world = w; if (homeDrawn) drawMap(); if (route === 'admin') window.ADMIN?.world(); }).catch(() => { mapFailed = true; if (homeDrawn) drawMap(); });
 function drawMap() {
   const by = {};
   places.forEach(p => { (by[p.en.country] ||= []).push(p); });
@@ -63,7 +66,8 @@ function drawMap() {
   $('country').innerHTML = `<option value="">${esc(t('anyCountry'))}</option>` + names.map(n => `<option value="${esc(n)}">${esc(loc(by[n][0]).country)}</option>`).join('');
   $('country').value = country;
   if (mapFailed) { $('mapbox').textContent = t('mapFail'); return; }
-  if (!map) return;
+  if (motion && !route) return; // the globe stands here; the flat map is drawn when motion is off
+  if (!map) { mapData(); return; }
   const off = { l:[-12, 6, 'end'], r:[12, 6, 'start'], t:[0, -13, 'middle'], b:[0, 25, 'middle'] };
   const land = list => list.map(([n, d]) => by[n] ? `<path class="v${country === n ? ' on' : ''}" data-c="${esc(n)}" d="${d}"><title>${esc(loc(by[n][0]).country)}</title></path>` : `<path d="${d}"/>`).join('');
   // the small world map is only needed once a city lies outside the detailed one
@@ -105,7 +109,7 @@ function fillPlan() {
 function drawHome() {
   $('hero-intro').textContent = V.intro(places);
   $('fan').innerHTML = ['mostar', 'marrakech', 'bucharest', 'paris', 'oslo', 'ohrid', 'rome'].map(s => places.find(p => p.slug === s)).filter(Boolean).map((p, i, all) => `<img src="${src(p)}" alt="" loading="lazy" decoding="async" style="--k:${i - (all.length - 1) / 2}">`).join('');
-  drawStrip(); drawNow(); drawMap(); drawGrid(); drawPlan();
+  homeDrawn = true; drawStrip(); drawNow(); drawMap(); drawGrid(); drawPlan();
 }
 
 const guides = {}, drafts = window.drafts = {};
@@ -131,20 +135,24 @@ function motionStart() {
   document.documentElement.classList.toggle('motion', motion);
   $('sky').hidden = !motion; $('flat').hidden = motion;
   clearInterval(auto);
-  if (!motion) { FX.halt?.(); return; }
+  if (!motion) { FX.halt?.(); if (homeDrawn) drawMap(); return; }
+  FX.start(); if (where().kind === 'home') homeMotion();
+}
+// The opening and the globe are only built once the home page is really on screen.
+function homeMotion() {
   hero ||= FX.hero(places, () => active);
-  if (matchMedia('(hover: hover)').matches) lens ||= FX.viewer();
-  pageLens ||= FX.viewer();
-  hero.select(active); FX.start(); wakeSky();
+  if (matchMedia('(hover: hover)').matches) setTimeout(viewer, 2600);
+  hero.select(active); wakeSky(); clearInterval(auto); if (taken) return;
   // the hero moves on by itself until the visitor takes over
   auto = setInterval(() => { if (!document.hidden && !route && scrollY < innerHeight * .5) { $('now').setAttribute('aria-live', 'off'); show(active + 1); } }, 6500);
 }
+const viewer = () => lens ||= FX.viewer();
 // the globe is prepared after the opening has played, or earlier if someone scrolls straight to it
 let skyTimer = 0;
 function wakeSky() {
   if (sky) { skyState(sky.playing, sky.over); return; }
-  const build = () => { clearTimeout(skyTimer); eye.disconnect(); if (motion) buildSky(); };
-  const eye = new IntersectionObserver(l => { if (l.some(e => e.isIntersecting)) build(); }, { rootMargin:'400px' }); eye.observe($('sky'));
+  const build = () => { clearTimeout(skyTimer); eye.disconnect(); FX.prepare().then(() => { if (motion && !route) buildSky(); }); };
+  const eye = new IntersectionObserver(l => { if (l.some(e => e.isIntersecting)) build(); }, { rootMargin:'0px 0px -12% 0px' }); eye.observe($('sky'));
   clearTimeout(skyTimer); skyTimer = setTimeout(() => (window.requestIdleCallback || setTimeout)(build), 3200);
 }
 function buildSky() {
@@ -157,8 +165,9 @@ function buildSky() {
   skyState(sky.playing, sky.over);
 }
 // a device that cannot hold 30 frames a second gets the still version, unless the visitor turned motion on themselves
-FX.weak = lost => { if (!lost && store.get('tripiva-motion') === 'on') return; motion = false; motionLabel(); lens?.detach(); pageLens?.detach(); motionStart(); drawNow(); };
-const takeOver = () => { clearInterval(auto); $('now').setAttribute('aria-live', 'polite'); };
+FX.weak = lost => { if (!lost && store.get('tripiva-motion') === 'on') return; motion = false; motionLabel(); lens?.detach(); motionStart(); if (!route) { drawStrip(); drawNow(); } };
+let taken = false; // someone chose a photo themselves
+const takeOver = () => { taken = true; clearInterval(auto); $('now').setAttribute('aria-live', 'polite'); };
 // Where the address points: a city, a text page, the admin page or a part of the home page.
 function where() {
   const path = location.pathname, h = location.hash.slice(1);
@@ -182,34 +191,37 @@ function move() {
 }
 let lastCard = null;
 function goSmooth() {
-  const { p, id } = where(), wasPage = route;
+  const { p, id } = where();
   if (id && id === route) return; // only the part after # changed
-  if (!motion || !document.startViewTransition || (!p && !wasPage)) { go(false); return; }
   lens?.detach();
   const from = lastCard?.isConnected && p ? lastCard : null; lastCard = null;
-  if (from) from.style.viewTransitionName = 'shot';
+  if (!motion || !document.startViewTransition || !from) { go(false); return; }
+  // only the photo travels; the rest of the page changes at once, which keeps the browser free
+  from.style.viewTransitionName = 'shot';
   const vt = document.startViewTransition(() => {
-    if (from) from.style.viewTransitionName = '';
-    go(false);
+    from.style.viewTransitionName = '';
+    go(false, 760);
     if (p && $('shot')) $('shot').style.viewTransitionName = 'shot';
   });
   for (const x of [vt.ready, vt.finished]) x.catch(() => {}); // skipped when someone moves on quickly
 }
 
-function go(first) {
+function go(first, wait = 0) {
   const { kind, id, p, h } = where();
   if (!route && !first) homeScroll = goScroll;
   $('nav').classList.remove('open'); $('menu').setAttribute('aria-expanded', 'false');
   if (kind !== 'home') {
     if (p) drawPlace(p); else if (kind === 'text') drawText(id); else if (kind === 'admin') window.ADMIN?.draw($('page-view')); else { tint('#3b4852'); $('page-view').innerHTML = V.missing(); }
-    pageLens?.detach();
-    if (p && motion) pageLens?.attach($('shot'), p, 1080, 2.4);
+    lens?.detach();
+    if (p && motion) setTimeout(() => { if (motion && route === id && $('shot')) viewer().attach($('shot'), p, 1080, 2.4); }, wait || 60);
     $('home-view').hidden = true; $('page-view').hidden = false; route = id;
     scrollTo({ top:0, behavior:'instant' });
     if (!first) $('page-view').querySelector('h1')?.focus({ preventScroll:true });
   } else {
-    const from = route; pageLens?.detach();
+    const from = route; lens?.detach();
     $('home-view').hidden = false; $('page-view').hidden = true; route = '';
+    if (!homeDrawn) drawHome();
+    if (motion && !first) homeMotion();
     tint(places[active].color);
     const el = h && h !== 'content' && document.getElementById(h);
     if (from && h === 'journeys' && homeScroll > 0) scrollTo({ top:homeScroll, behavior:'instant' });
@@ -239,12 +251,12 @@ $('found').addEventListener('click', e => { if (e.target.id === 'clear') { regio
 $('search').addEventListener('input', drawGrid);
 $('pick').addEventListener('change', () => { fillPlan(); if (motion) [...$('plan-days').children].forEach((d, i) => d.animate([{ opacity:0, transform:innerWidth < 700 ? 'translateY(24px)' : 'perspective(700px) rotateY(-55deg)' }, { opacity:1, transform:'none' }], { duration:650, delay:i * 110, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards' })); });
 $('country').addEventListener('change', e => { country = e.target.value; region = ''; $('search').value = ''; drawMap(); drawGrid(); });
-$('motion').onclick = () => { motion = !motion; store.set('tripiva-motion', motion ? 'on' : 'off'); motionLabel(); motionStart(); if (motion && route) go(true); if (!motion) { lens?.detach(); pageLens?.detach(); } drawNow(); };
+$('motion').onclick = () => { motion = !motion; store.set('tripiva-motion', motion ? 'on' : 'off'); motionLabel(); motionStart(); if (motion && route) go(true); if (!motion) lens?.detach(); drawStrip(); drawNow(); };
 $('sky-play').onclick = () => { if (!sky) return; if (sky.over) sky.overview(false); sky.play(!sky.playing); };
 $('sky-zoom').onclick = e => { const z = e.target.dataset.z; if (z) sky?.zoom(+z); };
 $('sky-all').onclick = () => sky?.overview(!sky.over);
 { const g = $('sky-range-o'); g.addEventListener('pointerdown', () => { g.held = true; }); addEventListener('pointerup', () => { g.held = false; }); g.addEventListener('input', () => { if (!sky) return; sky.play(false); sky.seek(+g.value); skyState(false, 0); }); }
-document.addEventListener('pointerover', e => { if (!motion || !lens || e.pointerType === 'touch') return; const c = e.target.closest('.card'); if (!c) { lens.detach(); return; } const h = c.querySelector('.ph'), p = places.find(x => x.slug === h.dataset.s); if (p) lens.attach(h, p, 480, .9); });
+document.addEventListener('pointerover', e => { if (!motion || !lens || route || e.pointerType === 'touch') return; const c = e.target.closest('.card'); if (!c) { lens.detach(); return; } const h = c.querySelector('.ph'), p = places.find(x => x.slug === h.dataset.s); if (p) lens.attach(h, p, 480, .9); });
 document.addEventListener('click', e => { lastCard = e.target.closest('.card')?.querySelector('.ph') || null; }, true);
 async function sendMessage(e) {
   e.preventDefault();
@@ -266,7 +278,7 @@ $('lang').onclick = () => {
   history.replaceState(null, '', href(location.pathname + location.hash, lang));
   relabel(); if (route && places.length) go(true);
 };
-function relabel() { $('c-status').textContent = ''; chrome(); if (!places.length) return; lens?.detach(); pageLens?.detach(); drawHome(); sky?.names(); }
+function relabel() { $('c-status').textContent = ''; chrome(); if (!places.length) return; lens?.detach(); if (homeDrawn) drawHome(); sky?.names(); }
 
 const load = f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
 chrome();
@@ -274,10 +286,10 @@ const oldAdmin = () => { if (location.hash === '#admin') location.replace('/admi
 oldAdmin(); addEventListener('hashchange', oldAdmin);
 history.scrollRestoration = 'manual';
 load('/api/places').then(d => {
-  places = d; if (places.length) { drawHome(); motionStart(); }
+  places = d; if (places.length) { if (where().kind === 'home') drawHome(); motionStart(); }
   window.ADMIN?.init({ load, guideOf, world:() => world, esc, src, month, fold, drafts, url:p => url(p, lang) });
   go(true);
   addEventListener('popstate', move);
-  Promise.all([load('/map.json'), load('/world.json')]).then(([m, w]) => { map = m; world = w; if (places.length) drawMap(); if (route === 'admin') window.ADMIN?.world(); }).catch(() => { mapFailed = true; if (places.length) drawMap(); });
+  if (route === 'admin') mapData();
 }).catch(() => { $('hero-intro').textContent = t('fail'); });
 }

@@ -10,23 +10,48 @@ addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth * 2 - 1; p
 
 /* ---------- shared loaders ---------- */
 const bitmap = (url, raw) => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.blob(); }).then(b => createImageBitmap(b, { imageOrientation:'flipY', ...(raw ? { colorSpaceConversion:'none', premultiplyAlpha:'none' } : {}) }));
-function texture(bmp, nearest) {
-  const x = new T3.Texture(bmp); x.flipY = false; x.generateMipmaps = !nearest;
-  x.minFilter = nearest ? T3.NearestFilter : T3.LinearMipmapLinearFilter; x.magFilter = nearest ? T3.NearestFilter : T3.LinearFilter;
+function texture(bmp, nearest, flat) {
+  const x = new T3.Texture(bmp); x.flipY = false; x.generateMipmaps = !nearest && !flat;
+  x.minFilter = nearest ? T3.NearestFilter : flat ? T3.LinearFilter : T3.LinearMipmapLinearFilter; x.magFilter = nearest ? T3.NearestFilter : T3.LinearFilter;
   x.anisotropy = nearest ? 1 : 4; x.needsUpdate = true; return x;
 }
-const tex = (url, nearest) => bitmap(url).then(b => texture(b, nearest));
+// flat: no smaller copies are made for photos that are shown near their own size
+const tex = (url, flat) => bitmap(url).then(b => texture(b, false, flat));
 const map8 = (url, nearest) => bitmap(url, true).then(b => { const x = texture(b, true); x.format = T3.RedFormat; if (!nearest) { x.minFilter = x.magFilter = T3.LinearFilter; } return x; });
 // country numbers come as plain data, not as a picture: iPhones shift colours slightly while decoding, and that turned the map into speckles
-const ids = url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); }).then(({ w, h, d }) => {
-  const s = atob(d), out = new Uint8Array(w * h); let o = 0;
-  for (let i = 0; i < s.length;) { const v = s.charCodeAt(i++); let n = 0, k = 0, b; do { b = s.charCodeAt(i++); n |= (b & 127) << k; k += 7; } while (b > 127); if (v) out.fill(v, o, o + n); o += n; }
-  return idTexture(out, w, h);
+// The outlines are unpacked in a worker, so millions of points never hold up the page.
+const unpack = async url => {
+  const r = await fetch(url); if (!r.ok) throw new Error(url);
+  const { w, h, d } = await r.json(), s = atob(d), out = new Uint8Array(w * h); let o = 0;
+  let was = 0; // a single empty point inside land is a gap between two borders, not water
+  for (let i = 0; i < s.length;) { let v = s.charCodeAt(i++); let n = 0, k = 0, b; do { b = s.charCodeAt(i++); n |= (b & 127) << k; k += 7; } while (b > 127); if (!v && n === 1 && was && i < s.length && s.charCodeAt(i)) v = was; if (v) out.fill(v, o, o + n); was = v; o += n; }
+  return { w, h, out };
+};
+const ids = url => outline(url).catch(() => unpack(new URL(url, location.href).href));
+const outline = url => new Promise((yes, no) => {
+  const file = URL.createObjectURL(new Blob([`const unpack=${unpack};onmessage=e=>unpack(e.data).then(x=>postMessage(x,[x.out.buffer]),()=>postMessage(null))`])), work = new Worker(file);
+  const end = f => { work.terminate(); URL.revokeObjectURL(file); f(); };
+  work.onmessage = e => end(() => e.data ? yes(e.data) : no(new Error(url))); work.onerror = () => end(no);
+  work.postMessage(new URL(url, location.href).href);
 });
+// A large outline goes to the graphics card in strips, one per frame.
+async function strips(r, { w, h, out }) {
+  const gl = r.getContext(), t = new T3.DataTexture(null, w, h, T3.RedIntegerFormat, T3.UnsignedByteType), own = gl.createTexture(), rows = 256;
+  const bind = () => { r.state.activeTexture(gl.TEXTURE0); r.state.bindTexture(gl.TEXTURE_2D, own); };
+  bind(); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8UI, w, h);
+  for (const k of ['MIN_FILTER', 'MAG_FILTER']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl.NEAREST);
+  for (const k of ['WRAP_S', 'WRAP_T']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl.CLAMP_TO_EDGE);
+  for (let y = 0; y < h; y += rows) await new Promise(ok => queue.push(() => {
+    const n = Math.min(rows, h - y); bind();
+    for (const [k, x] of [['UNPACK_FLIP_Y_WEBGL', false], ['UNPACK_PREMULTIPLY_ALPHA_WEBGL', false], ['UNPACK_ALIGNMENT', 1]]) gl.pixelStorei(gl[k], x);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, w, n, gl.RED_INTEGER, gl.UNSIGNED_BYTE, out.subarray(y * w, (y + n) * w)); ok();
+  }));
+  Object.assign(r.properties.get(t), { __webglTexture:own, __webglInit:true }); return t;
+}
 function idTexture(data, w, h) { const t = new T3.DataTexture(data, w, h, T3.RedIntegerFormat, T3.UnsignedByteType); t.internalFormat = 'R8UI'; t.unpackAlignment = 1; t.needsUpdate = true; return t; }
 function makeRenderer(canvas, opts = {}) {
-  const r = new T3.WebGLRenderer({ canvas, alpha:true, antialias:PHONE || (devicePixelRatio || 1) < 1.5, powerPreference:'high-performance', ...opts });
-  guard(canvas); r.outputColorSpace = T3.LinearSRGBColorSpace; r.setClearColor(0, 0); return r;
+  const r = new T3.WebGLRenderer({ canvas, alpha:true, antialias:PHONE || (devicePixelRatio || 1) < 1.5, ...opts });
+  guard(canvas); r.debug.checkShaderErrors = false; r.outputColorSpace = T3.LinearSRGBColorSpace; r.setClearColor(0, 0); return r;
 }
 // Frame budget. Every 0.6 s the median frame time decides: too slow means fewer pixels first, then fewer effects.
 // If even the lightest setting cannot hold 30 frames a second, onWeak tells the page to use the still version.
@@ -84,19 +109,25 @@ function depthMaterial(color, vert) {
 }
 // photos uploaded from the admin page have no depth picture, so they stay flat
 const src = window.TRIPIVA.src;
-const fill = (r, m, p, w = 480) => Promise.all([tex(src(p, w)).then(t => upload(r, t)), p.img ? blank() : tex(`/photos/${p.slug}-depth.webp`).then(t => upload(r, t))]).then(([a, b]) => { m.uniforms.uMap.value = a; m.uniforms.uDep.value = b; });
+const fill = (r, m, p, w = 480, flat = true) => Promise.all([tex(src(p, w), flat).then(t => upload(r, t)), p.img ? blank() : map8(`/photos/${p.slug}-depth.webp`).then(t => upload(r, t))]).then(([a, b]) => { m.uniforms.uMap.value = a; m.uniforms.uDep.value = b; });
 
 /* ---------- one clock; scenes sleep while off screen ---------- */
 const scenes = new Set(); let last = 0, raf = 0;
+const inView = s => { const b = s.el.getBoundingClientRect(); return Math.min(b.bottom, innerHeight) - Math.max(b.top, 0); };
 function tick(now) {
   raf = requestAnimationFrame(tick);
+  if (last && now - last < 12.5) return; // 120 and 144 Hz screens get every second frame; the difference is not visible, the load is
   const ms = last ? now - last : 16, dt = Math.min(.05, ms / 1000 || .016); last = now;
   let drew = false; queue.shift()?.();
-  scenes.forEach(s => { if (s.live && s.frame(dt, now / 1000) !== false) drew = true; });
+  const draw = s => { if (s.frame(dt, now / 1000) === false) return false; s.painted = true; return drew = true; };
+  // Of the large scenes only the one that fills more of the window moves; the other keeps its last picture.
+  const large = []; let busy = false;
+  scenes.forEach(s => { if (!s.live) return; if (s.el) large.push([s, inView(s)]); else draw(s); });
+  for (const [s] of large.sort((a, b) => b[1] - a[1])) if (!busy || !s.painted) busy = draw(s) || busy;
   if (drew && !document.hidden) watch(ms, now); else times = [];
 }
-const io = new IntersectionObserver(list => list.forEach(e => { if (e.target.fx) e.target.fx.live = e.isIntersecting; }), { rootMargin:'80px' });
-function add(el, scene) { el.fx = scene; scene.live = true; scenes.add(scene); io.observe(el); }
+const io = new IntersectionObserver(list => list.forEach(e => { if (e.target.fx) e.target.fx.live = e.isIntersecting; }), { rootMargin:'0px' });
+function add(el, scene) { el.fx = scene; scene.el = el; scene.live = true; scenes.add(scene); io.observe(el); }
 const start = () => { cancelAnimationFrame(raf); last = 0; times = []; skip = Math.max(skip, performance.now() + 1200); raf = requestAnimationFrame(tick); };
 
 /* ---------- 1. hero: every photo is a slat that turns like a rotating billboard ---------- */
@@ -120,11 +151,11 @@ function hero(places, getActive) {
       if (s.big) return;
       s.big = true;
       // sharp versions are kept for the last few cities only
-      tex(src(places[i], 1080)).then(t => upload(r, t)).then(t => { s.small = s.u.uMap.value; s.u.uMap.value = t; sharp.push(s); if (sharp.length > 4) { const o = sharp.splice(sharp.findIndex(x => x !== slats[chosen]), 1)[0]; o.u.uMap.value.dispose(); o.u.uMap.value = o.small; o.big = false; } }).catch(() => { s.big = false; });
+      tex(src(places[i], 1080), true).then(t => upload(r, t)).then(t => { s.small = s.u.uMap.value; s.u.uMap.value = t; sharp.push(s); if (sharp.length > 4) { const o = sharp.splice(sharp.findIndex(x => x !== slats[chosen]), 1)[0]; o.u.uMap.value.dispose(); o.u.uMap.value = o.small; o.big = false; } }).catch(() => { s.big = false; });
     },
     frame(dt, t) {
       const b = box.getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height);
-      if (w !== W || h !== H || Q !== quality) { W = w; H = h; Q = quality; r.setPixelRatio(ratio(W, H, 3.2e6)); r.setSize(W, H, false); cam.aspect = W / H; cam.position.z = H / 2 / Math.tan(cam.fov * Math.PI / 360); cam.updateProjectionMatrix(); }
+      if (w !== W || h !== H || Q !== quality) { W = w; H = h; Q = quality; r.setPixelRatio(ratio(W, H, 2.4e6)); r.setSize(W, H, false); cam.aspect = W / H; cam.position.z = H / 2 / Math.tan(cam.fov * Math.PI / 360); cam.updateProjectionMatrix(); }
       const kids = strip.children, clip = strip.getBoundingClientRect();
       rev = Math.min(1, rev + dt / 1.5);
       for (let i = 0; i < slats.length; i++) {
@@ -231,23 +262,34 @@ function noise3() {
   const n = 32, d = new Uint8Array(n ** 3); let x = 1234567; for (let i = 0; i < d.length; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; d[i] = x >>> 24; }
   const t = new T3.Data3DTexture(d, n, n, n); t.format = T3.RedFormat; t.minFilter = t.magFilter = T3.LinearFilter; t.wrapS = t.wrapT = t.wrapR = T3.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t;
 }
+// The globe's shapes are built ahead, one per frame.
+const shapes = {};
+const built = (name, make) => shapes[name] ||= make();
+const PARTS = small => [
+  ['noise', noise3], ['patch', () => shell(L0, L1, B0, B1, small ? 180 : 250, small ? 124 : 172, R)],
+  ['world', () => shell(-180, 180, -90, 90, small ? 200 : 260, small ? 100 : 130, R - .06)], ['clouds', () => shell(-180, 180, -90, 90, 96, 48, R + 3.2)],
+];
+async function prepare() { for (const p of PARTS(innerWidth < 700)) { await new Promise(requestAnimationFrame); built(...p); } await new Promise(requestAnimationFrame); }
 function flight(box, places, ui) {
   const canvas = box.querySelector('canvas'), labels = box.querySelector('.labels');
   const r = makeRenderer(canvas), scene = new T3.Scene(), cam = new T3.PerspectiveCamera(34, 1, 1, 1400);
   const stops = [...places].reverse(), N = stops.length, small = innerWidth < 700;
+  PARTS(small).forEach(p => built(...p));
   // phones get relief of half the size; country shapes stay fine unless the graphics card cannot hold them
   const half = PHONE || small || r.capabilities.maxTextureSize < 4096 ? '-s' : '', div = half ? 2 : 1, coarse = r.capabilities.maxTextureSize < 6144 ? '-s' : '', cut = coarse ? 2 : 1;
   // one brightness value per country id; any country in the world can light up
   let countries = []; const lit = new Uint8Array(256), litF = new Float32Array(256), litTex = new T3.DataTexture(lit, 256, 1, T3.RedFormat); litTex.needsUpdate = true;
   const sea = new T3.Color(stops[0].color), v = new T3.Vector3();
-  const base = { uN:{ value:noise3() }, uLit:{ value:litTex }, uFine:{ value:1 }, uT:{ value:0 }, uSea:{ value:sea }, uInk:{ value:new T3.Color('#f0608e') }, uBox:{ value:new T3.Vector4(L0, L1, B0, B1) }, uFar:{ value:60 } };
-  const earth = (geo, patch, w, h, hw, hh) => { const m = new T3.ShaderMaterial({ vertexShader:EARTH_VERT, fragmentShader:EARTH_FRAG, uniforms:{ ...base, uPatch:{ value:patch }, uH:{ value:blank() }, uHs:{ value:new T3.Vector2(hw / div, hh / div) }, uId:{ value:idTexture(new Uint8Array(1), 1, 1) }, uSize:{ value:new T3.Vector2(w / cut, h / cut) } } }); const o = new T3.Mesh(geo, m); o.frustumCulled = false; scene.add(o); return m; };
-  const mPatch = earth(shell(L0, L1, B0, B1, small ? 180 : 250, small ? 124 : 172, R), 1, 4080, 2856, 2400, 1680), mWorld = earth(shell(-180, 180, -90, 90, small ? 200 : 260, small ? 100 : 130, R - .06), 0, 6144, 3072, 4096, 2048);
+  const base = { uN:{ value:shapes.noise }, uLit:{ value:litTex }, uFine:{ value:1 }, uT:{ value:0 }, uSea:{ value:sea }, uInk:{ value:new T3.Color('#f0608e') }, uBox:{ value:new T3.Vector4(L0, L1, B0, B1) }, uFar:{ value:60 } };
+  const earth = (geo, patch, w, h, hw, hh) => { const m = new T3.ShaderMaterial({ vertexShader:EARTH_VERT, fragmentShader:EARTH_FRAG, uniforms:{ ...base, uPatch:{ value:patch }, uH:{ value:blank() }, uHs:{ value:new T3.Vector2(hw, hh) }, uId:{ value:idTexture(new Uint8Array(1), 1, 1) }, uSize:{ value:new T3.Vector2(w / cut, h / cut) } } }); const o = new T3.Mesh(geo, m); o.frustumCulled = false; scene.add(o); return m; };
+  const mPatch = earth(shapes.patch, 1, 4080, 2856, 2400 / div, 1680 / div), mWorld = earth(shapes.world, 0, 6144, 3072, 2048, 1024);
   let ready = false;
-  Promise.all([ids(`/geo/countries${coarse}.json`), ids(`/geo/world${coarse}.json`), map8(`/geo/height${half}.webp`), map8(`/geo/world-height${half}.webp`), fetch('/geo/names.json').then(r => r.json())]).then(async ([a, b, h, wh, names]) => { for (const t of [a, b, h, wh]) await upload(r, t); countries = [...new Set(places.map(p => p.en.country))].map(n => [n, names.indexOf(n) + 1]).filter(x => x[1]); mPatch.uniforms.uId.value = a; mWorld.uniforms.uId.value = b; mPatch.uniforms.uH.value = h; mWorld.uniforms.uH.value = wh; await r.compileAsync(scene, cam).catch(() => {}); ready = true; box.classList.add('ready'); });
+  Promise.all([ids(`/geo/countries${coarse}.json`), ids(`/geo/world${coarse}.json`), map8(`/geo/height${half}.webp`), map8('/geo/world-height-s.webp'), fetch('/geo/names.json').then(r => r.json())]).then(async ([a, b, h, wh, names]) => { for (const t of [h, wh]) await upload(r, t); a = await strips(r, a); b = await strips(r, b); countries = [...new Set(places.map(p => p.en.country))].map(n => [n, names.indexOf(n) + 1]).filter(x => x[1]); mPatch.uniforms.uId.value = a; mWorld.uniforms.uId.value = b; mPatch.uniforms.uH.value = h; mWorld.uniforms.uH.value = wh; await r.compileAsync(scene, cam).catch(() => {});
+    // a tiny first picture, so that shapes and shaders are in place before the globe is scrolled into view
+    queue.push(() => { r.setSize(32, 32, false); r.render(scene, cam); W = 0; ready = true; box.classList.add('ready'); }); });
 
   // clouds drift in a thin shell above the land, so they slide against it while flying
-  const clouds = new T3.Mesh(shell(-180, 180, -90, 90, 96, 48, R + 3.2), new T3.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ uN:base.uN, uT:base.uT, uA:{ value:.8 } },
+  const clouds = new T3.Mesh(shapes.clouds, new T3.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ uN:base.uN, uT:base.uT, uA:{ value:.8 } },
     vertexShader:`varying vec3 q;void main(){q=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`precision highp float;varying vec3 q;uniform float uT,uA;uniform highp sampler3D uN;float n3(vec3 x){vec3 i=floor(x),f=x-i;return textureLod(uN,(i+f*f*(3.-2.*f)+.5)/32.,0.).r;}
     void main(){vec3 p=q*.17+vec3(uT*.018,0.,uT*.008)+.25;float n=n3(p)*.5+n3(p*2.1+7.)*.27+n3(p*4.3+3.)*.15+n3(p*8.7)*.08;gl_FragColor=vec4(vec3(1.),smoothstep(.56,.8,n)*uA);}` }));
@@ -281,7 +323,7 @@ function flight(box, places, ui) {
   const cg = new T3.PlaneGeometry(.75, 1); cg.translate(0, .5, 0);
   const cards = stops.map((p, i) => { const mat = depthMaterial(p.color); mat.depthTest = false; const m = new T3.Mesh(cg, mat); m.visible = false; scene.add(m);
     const a = document.createElement('a'); a.href = ui.href(p); a.style.display = 'none'; labels.append(a); return { p, m, u:mat.uniforms, up:0, size:0, rev:0, asked:false, ok:false, a, pos:P[i].clone().multiplyScalar(R + 1), w:0 }; });
-  const need = i => { const c = cards[i]; if (c && !c.asked) { c.asked = true; fill(r, c.m.material, c.p).then(() => { c.ok = true; }); } };
+  const need = i => { const c = cards[i]; if (c && !c.asked) { c.asked = true; fill(r, c.m.material, c.p, 480, false).then(() => { c.ok = true; }); } };
   need(0); need(1);
 
   let s = 0, goal = 0, playing = true, over = 1, overGoal = 1, intro = 0, zoom = 1, gLon = -60, gLat = 24, hold = false, W = 0, H = 0, Q = 0, shown = -1, dist = 330, yaw = 0, tilt = 0, drag = null, moved = 0, seen = false, still = false, lastHot, rest = 0;
@@ -302,7 +344,7 @@ function flight(box, places, ui) {
     names() { cards.forEach(c => { c.a.textContent = ui.name(c.p); c.a.href = ui.href(c.p); c.w = 0; }); shown = -1; },
     frame(dt, t) {
       const b = box.getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height); if (!w || !ready) return false;
-      if (w !== W || h !== H || Q !== quality) { W = w; H = h; Q = quality; r.setPixelRatio(ratio(W, H, 2.4e6)); r.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); still = false; }
+      if (w !== W || h !== H || Q !== quality) { W = w; H = h; Q = quality; r.setPixelRatio(ratio(W, H, 2.1e6)); r.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); still = false; }
       if (!seen) { if (b.top > innerHeight * .55) { if (!still) { still = true; r.render(scene, cam); return; } return false; } else seen = true; }
       // opening shot: the whole globe turns towards the first stop, then the camera dives
       if (seen && intro < 9) { intro += dt; if (intro > 3.4 && !drag && !hold) { intro = 9; overGoal = 0; ui.state(playing, 0); } }
@@ -310,7 +352,7 @@ function flight(box, places, ui) {
       const gap = goal - s; s += Math.sign(gap) * Math.min(Math.abs(gap), dt * Math.max(.32, Math.abs(gap) * 1.6)); 
       over = damp(over, overGoal, 1.6, dt); if (intro < 9 && !hold) { gLon = damp(gLon, stops[0].ll[1], 1.1, dt); } const swing = overGoal && !hold && intro >= 9 ? Math.sin(t * .22) * 16 : 0; mid.copy(at(gLon + swing, gLat)).normalize(); if (!drag && !overGoal) { yaw = damp(yaw, 0, .8, dt); tilt = damp(tilt, 0, .8, dt); }
       const [i, f] = split(s), cur = f > .5 ? i + 1 : i;
-      if (cur !== shown) { shown = cur; ui.stop(stops[cur], cur); need(cur); need(cur + 1); need(cur + 2); if (overGoal) cards.forEach((c, k) => need(k)); }
+      if (cur !== shown) { shown = cur; ui.stop(stops[cur], cur); need(cur); need(cur + 1); need(cur + 2); }
       if (overGoal) cards.forEach((c, k) => { if (k <= cur) need(k); });
       along(i, f, pos); along(i, Math.min(1, f + .02), ahead); if (f > .97) { along(i, .95, look); ahead.copy(pos).multiplyScalar(2).sub(look); }
       // camera follows the ground point, north stays up so the map keeps making sense
@@ -385,5 +427,5 @@ function board(el, text, animate) {
 let ok = false;
 try { const c = document.createElement('canvas'); ok = !!T3 && !!c.getContext('webgl2'); } catch {}
 if (ok) { T3.ColorManagement.enabled = false; tmp = new T3.Color(); tmpv = new T3.Vector3(); qx = new T3.Quaternion(); X = new T3.Vector3(1, 0, 0); }
-window.FX = { ok, hero, viewer, flight, board, start, halt:() => cancelAnimationFrame(raf), set weak(f) { onWeak = f; }, get level() { return level; } };
+window.FX = { ok, prepare, hero, viewer, flight, board, start, halt:() => cancelAnimationFrame(raf), set weak(f) { onWeak = f; }, get level() { return level; } };
 }

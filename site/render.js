@@ -51,7 +51,8 @@ const t = k => T[lang][k];
 const loc = p => p[lang];
 const gname = p => loc(p).guide || loc(p).city;
 const link = path => esc(href(path, lang));
-const month = d => new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', { month:'long', year:'numeric' }).format(new Date(+d.slice(0, 4), +d.slice(5) - 1, 15));
+const monthName = new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', { month:'long', year:'numeric' });
+const month = d => monthName.format(new Date(+d.slice(0, 4), +d.slice(5) - 1, 15));
 const days = p => loc(p).days.map(([h, ...b], i) => `<li><b>${esc(t('day')(i + 1))}</b><h3>${esc(h)}</h3><dl>${b.map((x, k) => x ? `<dt>${esc(t('parts')[k])}</dt><dd>${esc(x)}</dd>` : '').join('')}</dl></li>`).join('');
 function guideBody(p, g) {
   const updated = new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', { dateStyle:'long', timeZone:'UTC' }).format(new Date(p.updated + 'T00:00:00Z'));
