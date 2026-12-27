@@ -256,7 +256,7 @@ $('sky-play').onclick = () => { if (!sky) return; if (sky.over) sky.overview(fal
 $('sky-zoom').onclick = e => { const z = e.target.dataset.z; if (z) sky?.zoom(+z); };
 $('sky-all').onclick = () => sky?.overview(!sky.over);
 { const g = $('sky-range-o'); g.addEventListener('pointerdown', () => { g.held = true; }); addEventListener('pointerup', () => { g.held = false; }); g.addEventListener('input', () => { if (!sky) return; sky.play(false); sky.seek(+g.value); skyState(false, 0); }); }
-document.addEventListener('pointerover', e => { if (!motion || !lens || route || e.pointerType === 'touch') return; const c = e.target.closest('.card'); if (!c) { lens.detach(); return; } const h = c.querySelector('.ph'), p = places.find(x => x.slug === h.dataset.s); if (p) lens.attach(h, p, 480, .9); });
+document.addEventListener('pointerover', e => { if (!motion || !lens || route || e.pointerType === 'touch') return; const c = e.target.closest('.card'); if (!c) { lens.detach(); return; } const h = c.querySelector('.ph'), p = places.find(x => x.slug === h.dataset.s); if (p) { const w = h.clientWidth * Math.min(2, devicePixelRatio || 1); lens.attach(h, p, w > 720 ? 1080 : w > 480 ? 720 : 480, .9); }; });
 document.addEventListener('click', e => { lastCard = e.target.closest('.card')?.querySelector('.ph') || null; }, true);
 async function sendMessage(e) {
   e.preventDefault();

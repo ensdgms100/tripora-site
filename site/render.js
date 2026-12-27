@@ -67,8 +67,10 @@ function guideBody(p, g) {
   <section class="wrap duo"><div id="g-eat"><h2>${esc(t('eat'))}</h2><dl>${pairs(g.eat, ([h, b]) => `<dt>${esc(h)}</dt><dd>${esc(b)}</dd>`)}</dl></div><div id="g-know"><h2>${esc(t('know'))}</h2><dl>${pairs(g.know, ([h, b]) => `<dt>${esc(h)}</dt><dd>${esc(b)}</dd>`)}</dl></div></section>
   <section class="wrap sources" id="g-src"><h2>${esc(t('sources'))}</h2><ul>${p.sources.map(s => out(s[2], (lang === 'tr' ? s[0] : s[1]) || s[2])).filter(Boolean).map(a => `<li>${a}</li>`).join('')}</ul><p class="small">${esc(t('research'))} <a href="${link('/editorial.html')}">${esc(t('how'))}</a> ${esc(t('updated'))}: ${esc(updated)}.</p></section>`;
 }
-const card = (p, big) => `<a class="card" href="${esc(url(p, lang))}"><span class="ph" data-s="${p.slug}"><img src="${src(p, big === true ? 1080 : 480)}" alt="" loading="lazy" decoding="async" width="480" height="640"></span><span class="city">${esc(loc(p).city)}</span><small>${esc(loc(p).title)}</small></a>`;
-const cards = list => list.map((p, i) => card(p, !i)).join('');
+// the browser picks the photo that is sharp enough for its screen
+const set = (p, sizes) => p.img || p.isNew ? '' : ` srcset="${[480, 720, 1080].map(w => `${src(p, w)} ${w}w`).join(', ')}" sizes="${sizes}"`;
+const card = (p, big, wide) => `<a class="card" href="${esc(url(p, lang))}"><span class="ph" data-s="${p.slug}"><img src="${src(p, big === true ? 1080 : 480)}"${set(p, big === true ? '(max-width:700px) 100vw, 510px' : wide === true ? '(max-width:700px) 100vw, 250px' : '(max-width:700px) 50vw, 250px')} alt="" loading="lazy" decoding="async" width="480" height="640"></span><span class="city">${esc(loc(p).city)}</span><small>${esc(loc(p).title)}</small></a>`;
+const cards = list => list.map((p, i) => card(p, !i, i === list.length - 1 && i % 2 === 1)).join('');
 const intro = places => t('intro')(places.length, new Set(places.map(p => p.en.country)).size);
 
 // `g` is the guide text; without it (still loading) only the short introduction is shown.

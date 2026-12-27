@@ -9,14 +9,14 @@ const ptr = { x:0, y:0, px:-1e4, py:-1e4 };
 addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; ptr.px = e.clientX; ptr.py = e.clientY; }, { passive:true });
 
 /* ---------- shared loaders ---------- */
-const bitmap = (url, raw) => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.blob(); }).then(b => createImageBitmap(b, { imageOrientation:'flipY', ...(raw ? { colorSpaceConversion:'none', premultiplyAlpha:'none' } : {}) }));
+const bitmap = (url, raw, size) => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.blob(); }).then(b => createImageBitmap(b, { imageOrientation:'flipY', ...(size ? { resizeWidth:size, resizeQuality:'high' } : {}), ...(raw ? { colorSpaceConversion:'none', premultiplyAlpha:'none' } : {}) }));
 function texture(bmp, nearest, flat) {
   const x = new T3.Texture(bmp); x.flipY = false; x.generateMipmaps = !nearest && !flat;
   x.minFilter = nearest ? T3.NearestFilter : flat ? T3.LinearFilter : T3.LinearMipmapLinearFilter; x.magFilter = nearest ? T3.NearestFilter : T3.LinearFilter;
   x.anisotropy = nearest ? 1 : 4; x.needsUpdate = true; return x;
 }
 // flat: no smaller copies are made for photos that are shown near their own size
-const tex = (url, flat) => bitmap(url).then(b => texture(b, false, flat));
+const tex = (url, flat, size) => bitmap(url, false, size).then(b => texture(b, false, flat));
 const map8 = (url, nearest) => bitmap(url, true).then(b => { const x = texture(b, true); x.format = T3.RedFormat; if (!nearest) { x.minFilter = x.magFilter = T3.LinearFilter; } return x; });
 // country numbers come as plain data, not as a picture: iPhones shift colours slightly while decoding, and that turned the map into speckles
 // The outlines are unpacked in a worker, so millions of points never hold up the page.
@@ -73,7 +73,9 @@ function watch(ms, now) {
   if (mid > 36) { if (++weak >= 2) { weak = 0; onWeak?.(); } } else weak = 0;
 }
 // pixel ratio with a ceiling on the total number of pixels, so a large window costs no more than a small one
-const ratio = (w, h, max) => Math.min(devicePixelRatio || 1, PHONE ? 2 : 1.75, Math.sqrt(max / Math.max(1, w * h))) * quality;
+const ratio = (w, h, max) => Math.min(devicePixelRatio || 1, 2, Math.sqrt(max / Math.max(1, w * h)));
+// photos are always drawn at the full size of the screen; a slow device saves on their depth and on the globe's ground instead
+const photo = (p, w) => tex(src(p, w), w <= 720, p.img ? w : 0);
 // textures go to the graphics card one per frame, never in a burst
 const queue = [];
 const upload = (r, t) => new Promise(ok => queue.push(() => { r.initTexture(t); t.image?.close?.(); ok(t); }));
@@ -91,7 +93,7 @@ void main(){
   c*=.9; vec2 uv=c+.5,q=uv; float h=1.,d=0.,ph=1.,pd=0.; vec2 pq=uv;
   for(int i=0;i<=20;i++){ h=max(0.,1.-float(i)/uSteps); q=uv-uMove*(h-.4)-c*uDolly*h; d=textureLod(uDep,q,0.).r; if(d>=h)break; ph=h; pd=d; pq=q; }
   float a=clamp((ph-pd)/max(ph-pd+d-h,.0001),0.,1.); q=mix(pq,q,a); d=textureLod(uDep,q,0.).r;
-  vec3 col=texture2D(uMap,q).rgb;
+  vec3 col=texture2D(uMap,q,-.5).rgb;
   if(uRev<.999){
   float n=noise(vUv*vec2(9.*uAsp,9.))*.16+noise(vUv*vec2(60.*uAsp,60.))*.05;
   float e=uRev*1.35-(d*.95+n); float on=smoothstep(0.,.03,e);
@@ -109,14 +111,14 @@ function depthMaterial(color, vert) {
 }
 // photos uploaded from the admin page have no depth picture, so they stay flat
 const src = window.TRIPIVA.src;
-const fill = (r, m, p, w = 480, flat = true) => Promise.all([tex(src(p, w), flat).then(t => upload(r, t)), p.img ? blank() : map8(`/photos/${p.slug}-depth.webp`).then(t => upload(r, t))]).then(([a, b]) => { m.uniforms.uMap.value = a; m.uniforms.uDep.value = b; });
+const fill = (r, m, p, w = 480, flat = w <= 720) => Promise.all([tex(src(p, w), flat).then(t => upload(r, t)), p.img ? blank() : map8(`/photos/${p.slug}-depth.webp`).then(t => upload(r, t))]).then(([a, b]) => { m.uniforms.uMap.value = a; m.uniforms.uDep.value = b; });
 
 /* ---------- one clock; scenes sleep while off screen ---------- */
 const scenes = new Set(); let last = 0, raf = 0;
 const inView = s => { const b = s.el.getBoundingClientRect(); return Math.min(b.bottom, innerHeight) - Math.max(b.top, 0); };
 function tick(now) {
   raf = requestAnimationFrame(tick);
-  if (last && now - last < 12.5) return; // 120 and 144 Hz screens get every second frame; the difference is not visible, the load is
+  if (last && now - last < 9.5) return; // 120 and 144 Hz screens get every second frame; the difference is not visible, the load is
   const ms = last ? now - last : 16, dt = Math.min(.05, ms / 1000 || .016); last = now;
   let drew = false; queue.shift()?.();
   const draw = s => { if (s.frame(dt, now / 1000) === false) return false; s.painted = true; return drew = true; };
@@ -142,7 +144,11 @@ function hero(places, getActive) {
     fill(r, mat, p).then(() => Promise.resolve(compiled)).then(() => { s.ready = performance.now() / 1000; }); return s;
   });
   slats[0].mesh.visible = true; compiled = r.compileAsync(scene, cam).catch(() => {}); slats[0].mesh.visible = false;
-  let W = 0, H = 0, Q = 0, wave = -9, born = performance.now() / 1000, chosen = getActive(), rev = 0; const sharp = [];
+  // On large and dense screens the slats get a finer photo, one after another once the opening has played.
+  if (strip.clientHeight * Math.min(2, devicePixelRatio || 1) > 660 && !PHONE) setTimeout(async () => {
+    for (let i = 0; i < slats.length; i++) await photo(places[i], 720).then(t => upload(r, t)).then(t => { const s = slats[i], old = s.big && s.small ? s.small : s.u.uMap.value; if (s.big && !s.small) { t.dispose(); return; } if (s.big) s.small = t; else s.u.uMap.value = t; old.dispose(); }).catch(() => {});
+  }, 2600);
+  let W = 0, H = 0, wave = -9, born = performance.now() / 1000, chosen = getActive(), rev = 0; const sharp = [];
   const api = {
     live:true,
     select(i) {
@@ -151,11 +157,11 @@ function hero(places, getActive) {
       if (s.big) return;
       s.big = true;
       // sharp versions are kept for the last few cities only
-      tex(src(places[i], 1080), true).then(t => upload(r, t)).then(t => { s.small = s.u.uMap.value; s.u.uMap.value = t; sharp.push(s); if (sharp.length > 4) { const o = sharp.splice(sharp.findIndex(x => x !== slats[chosen]), 1)[0]; o.u.uMap.value.dispose(); o.u.uMap.value = o.small; o.big = false; } }).catch(() => { s.big = false; });
+      photo(places[i], 1080).then(t => upload(r, t)).then(t => { s.small = s.u.uMap.value; s.u.uMap.value = t; sharp.push(s); if (sharp.length > 4) { const o = sharp.splice(sharp.findIndex(x => x !== slats[chosen]), 1)[0]; o.u.uMap.value.dispose(); o.u.uMap.value = o.small; o.small = null; o.big = false; } }).catch(() => { s.big = false; });
     },
     frame(dt, t) {
       const b = box.getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height);
-      if (w !== W || h !== H || Q !== quality) { W = w; H = h; Q = quality; r.setPixelRatio(ratio(W, H, 2.4e6)); r.setSize(W, H, false); cam.aspect = W / H; cam.position.z = H / 2 / Math.tan(cam.fov * Math.PI / 360); cam.updateProjectionMatrix(); }
+      if (w !== W || h !== H) { W = w; H = h; r.setPixelRatio(ratio(W, H, 5e6)); r.setSize(W, H, false); cam.aspect = W / H; cam.position.z = H / 2 / Math.tan(cam.fov * Math.PI / 360); cam.updateProjectionMatrix(); }
       const kids = strip.children, clip = strip.getBoundingClientRect();
       rev = Math.min(1, rev + dt / 1.5);
       for (let i = 0; i < slats.length; i++) {
@@ -206,7 +212,7 @@ function viewer() {
     frame(dt, t) {
       if (!mat || !host) return false;
       const b = host.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight || !b.width) return false;
-      if (Math.round(b.width) !== W || Math.round(b.height) !== H) { W = Math.round(b.width); H = Math.round(b.height); r.setPixelRatio(ratio(W, H, 2e6)); r.setSize(W, H, false); }
+      if (Math.round(b.width) !== W || Math.round(b.height) !== H) { W = Math.round(b.width); H = Math.round(b.height); r.setPixelRatio(ratio(W, H, 3e6)); r.setSize(W, H, false); }
       rev = Math.min(1, rev + dt / quick);
       const lx = clamp((ptr.px - b.left) / b.width * 2 - 1, -1.3, 1.3), ly = clamp((ptr.py - b.top) / b.height * 2 - 1, -1.3, 1.3), has = ptr.px > -1e3;
       mx = damp(mx, (has ? lx * -.05 : 0) + Math.sin(t * .6) * .02, 5, dt); my = damp(my, (has ? ly * .035 : 0) + Math.cos(t * .47) * .012, 5, dt);
@@ -272,7 +278,7 @@ const PARTS = small => [
 async function prepare() { for (const p of PARTS(innerWidth < 700)) { await new Promise(requestAnimationFrame); built(...p); } await new Promise(requestAnimationFrame); }
 function flight(box, places, ui) {
   const canvas = box.querySelector('canvas'), labels = box.querySelector('.labels');
-  const r = makeRenderer(canvas), scene = new T3.Scene(), cam = new T3.PerspectiveCamera(34, 1, 1, 1400);
+  const r = makeRenderer(canvas, { antialias:false }), scene = new T3.Scene(), cam = new T3.PerspectiveCamera(34, 1, 1, 1400);
   const stops = [...places].reverse(), N = stops.length, small = innerWidth < 700;
   PARTS(small).forEach(p => built(...p));
   // phones get relief of half the size; country shapes stay fine unless the graphics card cannot hold them
@@ -286,7 +292,7 @@ function flight(box, places, ui) {
   let ready = false;
   Promise.all([ids(`/geo/countries${coarse}.json`), ids(`/geo/world${coarse}.json`), map8(`/geo/height${half}.webp`), map8('/geo/world-height-s.webp'), fetch('/geo/names.json').then(r => r.json())]).then(async ([a, b, h, wh, names]) => { for (const t of [h, wh]) await upload(r, t); a = await strips(r, a); b = await strips(r, b); countries = [...new Set(places.map(p => p.en.country))].map(n => [n, names.indexOf(n) + 1]).filter(x => x[1]); mPatch.uniforms.uId.value = a; mWorld.uniforms.uId.value = b; mPatch.uniforms.uH.value = h; mWorld.uniforms.uH.value = wh; await r.compileAsync(scene, cam).catch(() => {});
     // a tiny first picture, so that shapes and shaders are in place before the globe is scrolled into view
-    queue.push(() => { r.setSize(32, 32, false); r.render(scene, cam); W = 0; ready = true; box.classList.add('ready'); }); });
+    queue.push(() => { r.setSize(32, 32, false); paint(); W = 0; ready = true; box.classList.add('ready'); }); });
 
   // clouds drift in a thin shell above the land, so they slide against it while flying
   const clouds = new T3.Mesh(shapes.clouds, new T3.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ uN:base.uN, uT:base.uT, uA:{ value:.8 } },
@@ -319,12 +325,21 @@ function flight(box, places, ui) {
   const plane = new T3.Mesh(pg, new T3.MeshBasicMaterial({ vertexColors:true, side:T3.DoubleSide, transparent:true })); plane.renderOrder = 400; scene.add(plane);
   const shadow = new T3.Mesh(new T3.CircleGeometry(1, 20), new T3.MeshBasicMaterial({ color:0, transparent:true, opacity:.25, depthTest:false })); shadow.renderOrder = 4; scene.add(shadow);
 
+  // The ground is drawn into a picture of its own, which may be coarser on slow devices; photos and the plane go over it at full size.
+  const far2 = new T3.WebGLRenderTarget(32, 32, { samples:PHONE || (devicePixelRatio || 1) < 1.5 ? 4 : 0 }), flat = new T3.Scene(), lay = new T3.Mesh(new T3.PlaneGeometry(2, 2), new T3.ShaderMaterial({ depthTest:false, depthWrite:false, blending:T3.NoBlending, uniforms:{ t:{ value:far2.texture } }, vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader:'varying vec2 q;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,q);}' }));
+  lay.frustumCulled = false; flat.add(lay); plane.layers.set(1);
+  const paint = () => { cam.layers.set(0); r.setRenderTarget(far2); r.render(scene, cam); r.setRenderTarget(null); r.render(flat, cam); r.autoClear = false; cam.layers.set(1); r.render(scene, cam); r.autoClear = true; cam.layers.enable(0); };
+
   // standing photos
   const cg = new T3.PlaneGeometry(.75, 1); cg.translate(0, .5, 0);
-  const cards = stops.map((p, i) => { const mat = depthMaterial(p.color); mat.depthTest = false; const m = new T3.Mesh(cg, mat); m.visible = false; scene.add(m);
+  const cards = stops.map((p, i) => { const mat = depthMaterial(p.color); mat.depthTest = false; const m = new T3.Mesh(cg, mat); m.visible = false; m.layers.set(1); scene.add(m);
     const a = document.createElement('a'); a.href = ui.href(p); a.style.display = 'none'; labels.append(a); return { p, m, u:mat.uniforms, up:0, size:0, rev:0, asked:false, ok:false, a, pos:P[i].clone().multiplyScalar(R + 1), w:0 }; });
   const need = i => { const c = cards[i]; if (c && !c.asked) { c.asked = true; fill(r, c.m.material, c.p, 480, false).then(() => { c.ok = true; }); } };
   need(0); need(1);
+  // the photo that stands in front gets a finer version, kept for the last three
+  const fine = [];
+  const sharpen = c => { if (!c || c.fine || !c.ok) return; c.fine = true;
+    photo(c.p, PHONE ? 720 : 1080).then(t => upload(r, t)).then(t => { c.small = c.u.uMap.value; c.u.uMap.value = t; fine.push(c); if (fine.length > 3) { const o = fine.shift(); o.u.uMap.value.dispose(); o.u.uMap.value = o.small; o.fine = false; } }).catch(() => {}); };
 
   let s = 0, goal = 0, playing = true, over = 1, overGoal = 1, intro = 0, zoom = 1, gLon = -60, gLat = 24, hold = false, W = 0, H = 0, Q = 0, shown = -1, dist = 330, yaw = 0, tilt = 0, drag = null, moved = 0, seen = false, still = false, lastHot, rest = 0;
   const pos = new T3.Vector3(), ahead = new T3.Vector3(), ground = P[0].clone(), up = new T3.Vector3(), north = new T3.Vector3(), east = new T3.Vector3(), mid = new T3.Vector3(), look = new T3.Vector3(), mtx = new T3.Matrix4(), q = new T3.Quaternion();
@@ -344,8 +359,8 @@ function flight(box, places, ui) {
     names() { cards.forEach(c => { c.a.textContent = ui.name(c.p); c.a.href = ui.href(c.p); c.w = 0; }); shown = -1; },
     frame(dt, t) {
       const b = box.getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height); if (!w || !ready) return false;
-      if (w !== W || h !== H || Q !== quality) { W = w; H = h; Q = quality; r.setPixelRatio(ratio(W, H, 2.1e6)); r.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); still = false; }
-      if (!seen) { if (b.top > innerHeight * .55) { if (!still) { still = true; r.render(scene, cam); return; } return false; } else seen = true; }
+      if (w !== W || h !== H || Q !== quality) { W = w; H = h; Q = quality; r.setPixelRatio(ratio(W, H, 5e6)); r.setSize(W, H, false); { const k = ratio(W, H, 2.1e6) * quality; far2.setSize(Math.round(W * k), Math.round(H * k)); } cam.aspect = W / H; cam.updateProjectionMatrix(); still = false; }
+      if (!seen) { if (b.top > innerHeight * .55) { if (!still) { still = true; paint(); return; } return false; } else seen = true; }
       // opening shot: the whole globe turns towards the first stop, then the camera dives
       if (seen && intro < 9) { intro += dt; if (intro > 3.4 && !drag && !hold) { intro = 9; overGoal = 0; ui.state(playing, 0); } }
       if (playing && seen && !drag && !overGoal && over < .12) { goal = Math.min(N - 1, goal + dt / 4.4); if (goal >= N - 1 && s > N - 1.02) { rest += dt; if (rest > 3) { rest = 0; api.overview(true); } } else rest = 0; }
@@ -394,7 +409,8 @@ function flight(box, places, ui) {
       cards.forEach(c => { if (c.box && (c.here || c === hot)) taken.push(c.box); });
       [...order].reverse().forEach(([c]) => { if (!c.box) return; if (!c.w) c.w = c.a.offsetWidth || 60; const [x, y] = c.xy, bx = [x - c.w / 2 - 3, y + 1, x + c.w / 2 + 3, y + 25]; const ok = !c.here && c.up > .6 && x > 30 && x < W - 30 && y > 80 && y < H - 170 && !taken.some(o => o[0] < bx[2] && o[2] > bx[0] && o[1] < bx[3] && o[3] > bx[1]); if (ok) taken.push(bx); c.a.style.display = ok ? 'block' : 'none'; if (ok) c.a.style.transform = `translate(${x.toFixed(1)}px,${(y + 2).toFixed(1)}px) translateX(-50%)`; });
       ui.progress(s, N - 1);
-      r.render(scene, cam);
+      if (!overGoal) sharpen(cards[cur]); if (hot) sharpen(hot);
+      paint();
     },
     stop() { r.dispose(); }
   };
