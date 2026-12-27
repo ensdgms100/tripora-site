@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { store } from "../lib/store.mjs";
-import { allPlaces, placeSlugs, publicList, slugify, uniqueSlug } from "../lib/places.mjs";
+import { allPlaces, placeSlugs, publicList, slugify, uniqueSlug, withGuide } from "../lib/places.mjs";
 import { cached, equalText, fail, isAdmin, readBody, refresh, response, sameOrigin, sessionCookie, tooMany } from "../lib/http.mjs";
 
 const MEDIA = /^\/api\/media\/trip-[a-f0-9]+\.(?:jpg|webp)$/;
@@ -24,6 +24,12 @@ function cleanGuide(guide = {}) {
     days: [0, 1, 2].map((i) => rows([guide.days?.[i]], 1, [160, 3000, 3000, 3000])[0]), stops: pair(guide.stops, 40), eat: pair(guide.eat, 20),
     extra: [text(guide.extra?.[0], 160), text(guide.extra?.[1], 5000)], know: pair(guide.know, 20), half: text(guide.half, 3000),
   };
+}
+
+// Either three complete days with eight places, or a short guide: one day with four places.
+function planned(guide, tr) {
+  const short = !tr.days[1][0] && !tr.days[2][0], days = short ? guide.days.slice(0, 1) : guide.days;
+  return days.every((day) => day[0] && day[1]) && guide.stops.length >= (short ? 4 : 8);
 }
 
 // Builds a complete record from what the admin page sent; anything unknown is dropped.
@@ -54,7 +60,7 @@ function cleanPlace(body, current) {
     // A city may be published with its photo and note alone, but a guide that was started has to be finished.
     const written = JSON.stringify(g).replace(/"\w+":|[^\p{L}\d]/gu, "");
     const noted = ["tr", "en"].every((l) => place[l].title && place[l].story);
-    const full = !written || (place.sources.length >= 2 && ["tr", "en"].every((l) => g[l].lead && g[l].intro[0] && g[l].days.every((day) => day[0] && day[1]) && g[l].stops.length >= 8));
+    const full = !written || (place.sources.length >= 2 && ["tr", "en"].every((l) => g[l].lead && g[l].intro[0] && planned(g[l], g.tr)));
     if (!noted || !full || place.isNew || !place.ll || !place.wxy || !place.tr.country) throw fail(400, "Yayına almadan önce eksikleri tamamla ya da taslak olarak kaydet.");
   }
   return place;
@@ -79,7 +85,7 @@ async function handle(request) {
     if (pathname === "/api/places") return response(200, publicList(await allPlaces(db)), cached());
     const one = pathname.match(/^\/api\/places\/([\w-]+)$/);
     if (one && (await placeSlugs(db)).includes(one[1])) {
-      const place = await db.get(`places/${one[1]}`, { type: "json" });
+      const place = withGuide(await db.get(`places/${one[1]}`, { type: "json" }));
       if (place && !place.hidden) { const { old, ...shown } = place; return response(200, shown, cached()); }
     }
     if (pathname === "/api/session") return response(200, { authenticated: isAdmin(request) });

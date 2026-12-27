@@ -21,9 +21,10 @@ for (const place of places) {
     const g = guide[language], note = place[language];
     for (const field of ["city", "country", "title", "line", "story", "lead"]) if (!note[field]?.trim()) bad(`${language} ${field} is missing.`);
     const all = strings(g);
-    if (all.join("").length < 2500) bad(`${language} guide is shorter than 2,500 characters.`);
-    if (g.days.length !== 3 || g.days.some((day) => !day[0] || !day[1])) bad(`${language} guide needs three complete days.`);
-    if (g.stops.filter((stop) => stop[0] && stop[1]).length < 8) bad(`${language} guide needs at least 8 places.`);
+    const short = guide.tr.days.filter((day) => day[0]).length === 1, least = short ? 1200 : 2500, days = short ? g.days.slice(0, 1) : g.days; // small places have a one-day guide
+    if (all.join("").length < least) bad(`${language} guide is shorter than ${least} characters.`);
+    if (g.days.length !== 3 || days.some((day) => !day[0] || !day[1])) bad(`${language} guide needs complete days.`);
+    if (g.stops.filter((stop) => stop[0] && stop[1]).length < (short ? 4 : 8)) bad(`${language} guide needs more places.`);
     if (all.some((text) => /lorem ipsum|\bTODO\b|placeholder/i.test(text))) bad(`${language} guide contains a placeholder.`);
     for (const text of all.filter((item) => item.length > 80)) {
       if (seen.has(text) && seen.get(text) !== place.slug) bad(`repeats a paragraph from ${seen.get(text)}.`);

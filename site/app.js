@@ -1,6 +1,6 @@
 {
 const $ = id => document.getElementById(id);
-const { T, REGION, PAGE, guided, esc, fold, src, href, url } = window.TRIPIVA;
+const { T, REGION, PAGE, guided, full, esc, fold, src, href, url } = window.TRIPIVA;
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
 
@@ -93,12 +93,12 @@ function pickCountry(n) {
 
 function drawPlan() {
   const keep = $('pick').value || 'rome';
-  $('pick').innerHTML = places.filter(guided).sort((a, b) => gname(a).localeCompare(gname(b), lang)).map(p => `<option value="${p.slug}">${esc(gname(p))}</option>`).join('');
+  $('pick').innerHTML = places.filter(full).sort((a, b) => gname(a).localeCompare(gname(b), lang)).map(p => `<option value="${p.slug}">${esc(gname(p))}</option>`).join('');
   $('pick').value = keep;
   fillPlan();
 }
 function fillPlan() {
-  const p = places.find(x => x.slug === $('pick').value) || places.find(guided);
+  const p = places.find(x => x.slug === $('pick').value) || places.find(full);
   $('guides').hidden = !p; if (!p) return;
   $('guides').style.background = p.color;
   $('plan-lead').textContent = loc(p).lead;
@@ -121,7 +121,7 @@ function drawPlace(p) {
   $('page-view').innerHTML = V.placePage(p, places, p.g);
   if (p.g || !guided(p)) return;
   const body = $('guide-body'), at = lang;
-  guideOf(p).then(g => { if (body.isConnected && at === lang) body.innerHTML = V.guideBody(p, g[lang]); }).catch(() => { if (body.isConnected) body.querySelector('.lead').textContent = t('guideFail'); });
+  guideOf(p).then(g => { if (body.isConnected && at === lang) body.innerHTML = V.guideBody(p, g[lang], places); }).catch(() => { if (body.isConnected) body.querySelector('.lead').textContent = t('guideFail'); });
 }
 function drawText(k) { tint('#3b4852'); $('page-view').innerHTML = V.textPage(...PAGES[k][lang]); }
 // ads belong to the guides; the script is added once, when the first guide is opened

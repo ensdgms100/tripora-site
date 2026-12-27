@@ -76,8 +76,17 @@ export function uniqueSlug(base, taken) {
   return slug;
 }
 
+// A city that was stored with a note alone gets its guide from the site's own files once one is written.
+// Whatever the admin page has saved since then always wins.
+export function withGuide(place) {
+  const seed = place && !place.tr.days?.[0]?.[0] && SEED_PLACES.find((item) => item.slug === place.slug && item.tr.days.length);
+  if (!seed) return place;
+  const side = (language) => ({ ...place[language], lead: seed[language].lead, days: seed[language].days, stops: seed[language].stops });
+  return { ...place, tr: side("tr"), en: side("en"), g: seed.g, sources: seed.sources, updated: seed.updated > place.updated ? seed.updated : place.updated };
+}
+
 export async function allPlaces(db) {
-  const places = await readAll(db, (await placeSlugs(db)).map((slug) => `places/${slug}`));
+  const places = (await readAll(db, (await placeSlugs(db)).map((slug) => `places/${slug}`))).map(withGuide);
   return places.sort((a, b) => b.date.localeCompare(a.date));
 }
 

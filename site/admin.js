@@ -117,7 +117,7 @@ function edit() {
   <section><div class="with-lang"><h3>Şehir rehberi</h3>${langs()}</div>
     ${inp(`${g}.lead`, 'Bir cümlede şehir', { max:200 })}${inp(`${g}.intro.0`, 'Giriş, birinci paragraf', { rows:5 })}${inp(`${g}.intro.1`, 'Giriş, ikinci paragraf', { rows:5 })}
     <details><summary>Pratik bilgiler</summary>${pairs(`${g}.facts`, 'Konu', 'Bilgi')}</details>
-    <details><summary>Üç günlük plan</summary>${[0, 1, 2].map(i => `<div class="day"><b>${i + 1}. gün</b>${inp(`${g}.days.${i}.0`, 'Günün adı')}${inp(`${g}.days.${i}.1`, 'Sabah', { rows:3 })}${inp(`${g}.days.${i}.2`, 'Öğleden sonra', { rows:3 })}${inp(`${g}.days.${i}.3`, 'Akşam', { rows:2 })}</div>`).join('')}</details>
+    <details><summary>Üç günlük plan</summary><p class="small">Küçük yerlerde yalnızca ilk günü doldur, kısa rehber olarak yayınlanır.</p>${[0, 1, 2].map(i => `<div class="day"><b>${i + 1}. gün</b>${inp(`${g}.days.${i}.0`, 'Günün adı')}${inp(`${g}.days.${i}.1`, 'Sabah', { rows:3 })}${inp(`${g}.days.${i}.2`, 'Öğleden sonra', { rows:3 })}${inp(`${g}.days.${i}.3`, 'Akşam', { rows:2 })}</div>`).join('')}</details>
     <details><summary>Görmeye değer yerler</summary>${pairs(`${g}.stops`, 'Yer', 'Neden gidilir?', 'Yer ekle')}</details>
     <details><summary>Ne yenir</summary>${pairs(`${g}.eat`, 'Yemek', 'Açıklama', 'Yemek ekle')}</details>
     <details><summary>Bu şehre özel bölüm</summary>${inp(`${g}.extra.0`, 'Başlık')}${inp(`${g}.extra.1`, 'Metin', { rows:6 })}</details>
@@ -132,16 +132,17 @@ function edit() {
 const len0 = JSON.stringify([emptyGuide(), emptyGuide()]).replace(/[[\]{}",:]/g, '').length;
 function checks() {
   const len = l => JSON.stringify(d.g[l]).replace(/[[\]{}",:]/g, '').length, g = d.g;
-  const full = l => g[l].days.every(x => x[0] && x[1]);
+  const short = !g.tr.days[1][0] && !g.tr.days[2][0], least = short ? 1200 : 2500, few = short ? 4 : 8; // yalnızca ilk gün yazılırsa kısa rehber olur
+  const full = l => g[l].days.slice(0, short ? 1 : 3).every(x => x[0] && x[1]);
   const started = len('tr') + len('en') > len0; // boş rehber: sayfa yalnızca fotoğraf ve notla yayınlanır
   return [
     [!!(d.img || !d.isNew), 'Kapak fotoğrafı var'],
     [!!(d.tr.city && d.tr.country && d.en.city && d.en.country && d.wxy), 'Şehir, ülke ve haritadaki yer tamam'],
     [!!(d.tr.title && d.tr.story && d.en.title && d.en.story), 'Notun iki dilde de yazılı'],
     ...(started ? [
-    [len('tr') >= 2500 && len('en') >= 2500, `Rehber yeterince ayrıntılı (TR ${len('tr')}, EN ${len('en')} harf, en az 2500)`],
-    [full('tr') && full('en'), 'Üç günün planı iki dilde tamam'],
-    [['tr', 'en'].every(l => g[l].stops.filter(s => s[0] && s[1]).length >= 8), 'En az 8 yer anlatılmış'],
+    [len('tr') >= least && len('en') >= least, `Rehber yeterince ayrıntılı (TR ${len('tr')}, EN ${len('en')} harf, en az ${least})`],
+    [full('tr') && full('en'), short ? 'Bir günlük plan iki dilde tamam (kısa rehber)' : 'Üç günün planı iki dilde tamam'],
+    [['tr', 'en'].every(l => g[l].stops.filter(s => s[0] && s[1]).length >= few), `En az ${few} yer anlatılmış`],
     [d.sources.filter(s => /^https:\/\/\S+\.\S+/.test(s[2])).length >= 2, 'En az 2 kaynak bağlantısı var']] : [[true, 'Rehber boş, sayfa yalnızca fotoğraf ve notla yayınlanır']]),
     [!d.insta || instaOk(d.insta), 'Instagram bağlantısı geçerli ya da boş']
   ];
