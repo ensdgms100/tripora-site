@@ -25,14 +25,14 @@ const T = {
 };
 const REGION = { Avrupa:'Europe', Asya:'Asia', Afrika:'Africa', Amerika:'Americas', Okyanusya:'Oceania' };
 
-const PAGE = /^\/(privacy|terms|editorial)(?:\.html)?$/;
+const PAGE = /^\/(about|contact|privacy|terms|editorial)(?:\.html)?$/;
 // Every address is English unless ?lang=tr is present.
 function href(path, lang) {
   const [, p, hash] = path.match(/^([^?#]*)[^#]*(#.*)?$/);
   return p + (lang === 'en' ? '' : `?lang=${lang}`) + (hash || '');
 }
 const url = (p, lang) => href(`/journeys/${p.slug}`, lang);
-const localize = (html, lang) => html.replace(/href="(\/(?:#[\w-]*|(?:privacy|terms|editorial)\.html|journeys\/[\w-]+)?)(?:\?lang=\w+)?(#[\w-]*)?"/g, (_, p, hash = '') => `href="${href(p + hash, lang)}"`);
+const localize = (html, lang) => html.replace(/href="(\/(?:#[\w-]*|(?:about|contact|privacy|terms|editorial)\.html|journeys\/[\w-]+)?)(?:\?lang=\w+)?(#[\w-]*)?"/g, (_, p, hash = '') => `href="${href(p + hash, lang)}"`);
 
 const src = (p, w = 480) => p.img ? (w > 480 ? p.img : p.imgSmall || p.img) : p.isNew ? NOPIC : `/photos/${p.slug}-${w}.webp`;
 const NOPIC = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 3 4%22%3E%3Cpath fill=%22%238a949c%22 d=%22M0 0h3v4H0z%22/%3E%3C/svg%3E';
@@ -89,9 +89,18 @@ function placePage(p, places, g) {
   ${next.length ? `<section class="wrap more"><h2>${esc(t('more'))}</h2><div class="grid">${next.map(x => card(x)).join('')}</div></section>` : ''}</article>`;
 }
 const textPage = (title, html) => `<article class="wrap legal"><a class="back" href="${link('/')}">tripiva</a><h1 tabindex="-1">${esc(title)}</h1>${localize(html, lang)}</article>`;
+// The contact page has its own form, because the one on the home page is not part of the page then.
+const contactForm = () => `<form class="contact-form" id="contact-page-form">
+<label class="sr" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+<label for="p-name">${esc(t('fName'))}</label><input id="p-name" name="name" maxlength="80" autocomplete="name" required>
+<label for="p-email">${esc(t('fEmail'))}</label><input id="p-email" name="email" type="email" maxlength="254" autocomplete="email" required>
+<label for="p-message">${esc(t('fMessage'))}</label><textarea id="p-message" name="message" maxlength="2000" rows="5" required></textarea>
+<p class="small">${esc(t('fNote'))} <a href="${link('/privacy.html')}">${esc(t('privacy'))}</a></p>
+<button class="btn" type="submit">${esc(t('fSend'))}</button><p role="status"></p></form>`;
+const pageOf = (pages, key) => { const [name, html] = pages[key][lang]; return textPage(name, html.replace('<!--form-->', contactForm)); };
 const missing = () => textPage(t('missing'), `<p class="lead">${esc(t('missingText'))}</p>`);
 const title = (kind, x) => kind === 'place' ? (guided(x) ? t(full(x) ? 'placeTitle' : 'shortTitle')(gname(x)) : `${loc(x).city}, ${loc(x).country} | Tripiva`) : kind === 'text' ? `${x} | Tripiva` : t('homeTitle');
-return { t, loc, gname, month, days, guideBody, card, cards, intro, placePage, textPage, missing, title };
+return { t, loc, gname, month, days, guideBody, card, cards, intro, placePage, textPage, pageOf, missing, title };
 }
 return { T, REGION, PAGE, guided, full, esc, fold, src, href, url, localize, view };
 })();

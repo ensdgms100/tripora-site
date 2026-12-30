@@ -9,6 +9,13 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# One site, one address: the netlify.app copy sends everyone to tripiva.online.
+[[redirects]]
+  from = "https://tripor.netlify.app/*"
+  to = "https://tripiva.online/:splat"
+  status = 301
+  force = true
+
 [[headers]]
   for = "/photos/*"
   [headers.values]

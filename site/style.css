@@ -329,3 +329,4 @@ p,.card small{text-wrap:pretty}
 .near img{width:132px;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:2px;flex:none}.near span{font-size:19px;max-width:44ch}
 .near b{display:block;font:800 clamp(34px,4vw,52px)/1 var(--big);margin-bottom:10px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}.near a:hover b{text-decoration-thickness:4px}
 @media(max-width:700px){.near a{gap:18px}.near img{width:104px}.near span{font-size:17px}}
+.contact-form{max-width:640px;margin:32px 0}.contact-form [role=status]{font-weight:600;margin:14px 0 0}
