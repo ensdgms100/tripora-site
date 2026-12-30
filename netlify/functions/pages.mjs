@@ -9,6 +9,8 @@ import { cached } from "../lib/http.mjs";
 const { TRIPIVA, PAGES } = globalThis, { guided, esc, href, url: placeUrl, view, localize } = TRIPIVA;
 const TEXTS = ["about", "contact", "privacy", "terms", "editorial"];
 const ADS = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1589289252083977" crossorigin="anonymous"></script>';
+// The one public address. The same files also answer on a netlify.app address, which must not look like a second site.
+const HOME = "https://tripiva.online";
 const ADS_ACCOUNT = '<meta name="google-adsense-account" content="ca-pub-1589289252083977">';
 const json = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 
@@ -52,7 +54,7 @@ function sitemap(places, origin) {
 }
 
 export default async (request) => {
-  const { pathname, searchParams, origin } = new URL(request.url);
+  const { pathname, searchParams } = new URL(request.url), origin = HOME;
   const asked = searchParams.get("lang"), journey = pathname.startsWith("/journeys/");
   const lang = asked === "tr" || pathname === "/admin" ? "tr" : "en";
   const V = view(lang);
