@@ -7,8 +7,9 @@ import { allPlaces, publicList } from "../lib/places.mjs";
 import { cached } from "../lib/http.mjs";
 
 const { TRIPIVA, PAGES } = globalThis, { guided, esc, href, url: placeUrl, view, localize } = TRIPIVA;
-const TEXTS = ["privacy", "terms", "editorial"];
+const TEXTS = ["about", "contact", "privacy", "terms", "editorial"];
 const ADS = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1589289252083977" crossorigin="anonymous"></script>';
+const ADS_ACCOUNT = '<meta name="google-adsense-account" content="ca-pub-1589289252083977">';
 const json = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 
 function head({ title, text, origin, path, lang, image, robots, extra = "" }) {
@@ -18,18 +19,24 @@ function head({ title, text, origin, path, lang, image, robots, extra = "" }) {
 ${robots ? `<meta name="robots" content="${robots}">` : `<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="${link(lang)}">
 <link rel="alternate" hreflang="tr" href="${link("tr")}"><link rel="alternate" hreflang="en" href="${link("en")}"><link rel="alternate" hreflang="x-default" href="${link("en")}">
-<meta property="og:type" content="${path.startsWith("/journeys/") ? "article" : "website"}"><meta property="og:site_name" content="Tripiva"><meta property="og:locale" content="${lang === "tr" ? "tr_TR" : "en_GB"}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(text)}"><meta property="og:url" content="${link(lang)}">${image ? `<meta property="og:image" content="${esc(new URL(image, origin).href)}"><meta name="twitter:card" content="summary_large_image">` : ""}`}
+<meta property="og:type" content="${path.startsWith("/journeys/") ? "article" : "website"}"><meta property="og:site_name" content="Tripiva"><meta property="og:locale" content="${lang === "tr" ? "tr_TR" : "en_GB"}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(text)}"><meta property="og:url" content="${link(lang)}">${image ? `<meta property="og:image" content="${esc(new URL(image, origin).href)}"><meta name="twitter:card" content="summary_large_image">` : ""}${ADS_ACCOUNT}`}
 ${extra}`;
+}
+
+// The home page opens with one complete plan, the same one the browser shows first.
+function firstPlan(V, places, page) {
+  const place = !page && (places.find((item) => item.slug === "rome" && guided(item)) || places.find(guided));
+  return place ? { planlead: esc(V.loc(place).lead), plandays: V.days(place) } : {};
 }
 
 function render({ lang, page = "", places, color, admin, ...meta }) {
   const V = view(lang);
   const fill = {
     head: head({ lang, ...meta }) + (color ? `<style>:root{--place:${color}}</style>` : ""),
-    page, intro: esc(V.intro(places)), grid: page ? "" : V.cards(places), admin: admin ? '<script src="/admin.js"></script>' : "",
+    page, intro: esc(V.intro(places)), grid: page ? "" : V.cards(places), ...firstPlan(V, places, page), admin: admin ? '<script src="/admin.js"></script>' : "",
   };
-  let html = SHELL.replace(/<!--(head|page|intro|grid|admin)-->/g, (_, key) => fill[key]).replace('<html lang="tr">', `<html lang="${lang}">`);
-  if (page) html = html.replace('<div id="home-view">', '<div id="home-view" hidden>').replace('<div id="page-view" hidden>', '<div id="page-view">');
+  let html = SHELL.replace(/<!--(head|page|intro|grid|admin|planlead|plandays)-->/g, (_, key) => fill[key] ?? "").replace('<html lang="tr">', `<html lang="${lang}">`);
+  if (page) html = html.replace('<div id="home-view">', '<template id="home-template"><div id="home-view" hidden>').replace('<div id="page-view" hidden>', '</template><div id="page-view">');
   html = html.replace(/(<(\w+)[^>]*\sdata-t="(\w+)"[^>]*>)[^<]*(?=<\/\2>)/g, (all, tag, _, key) => (typeof V.t(key) === "string" ? tag + esc(V.t(key)) : all));
   return localize(html, lang);
 }
@@ -64,7 +71,7 @@ export default async (request) => {
   const text = TEXTS.find((key) => pathname === `/${key}.html` || pathname === `/${key}`);
   if (text) {
     const [title, html] = PAGES[text][lang];
-    return send(render({ ...base, page: V.textPage(title, html), path: `/${text}.html`, title: V.title("text", title), text: html.match(/<p class="lead">([^<]*)/)?.[1] || title }));
+    return send(render({ ...base, page: V.pageOf(PAGES, text), path: `/${text}.html`, title: V.title("text", title), text: html.match(/<p class="lead">([^<]*)/)?.[1] || title }));
   }
 
   if (journey) {
@@ -76,7 +83,7 @@ export default async (request) => {
       const { old, ...shown } = place;
       return send(render({ ...base, page: V.placePage(shown, places, place.g), color: place.color, path, title, text: l.lead || l.line, image: photo(place), robots: guided(place) ? "" : "noindex,follow", extra: (guided(place) ? ADS : "") + json({
         "@context": "https://schema.org", "@type": "BlogPosting", headline: title.replace(" | Tripiva", ""), description: l.lead || l.line, image: [new URL(photo(place), origin).href], dateModified: place.updated, inLanguage: lang,
-        mainEntityOfPage: origin + placeUrl(place, lang), author: { "@type": "Person", name: "ensdgms", url: "https://www.instagram.com/ensdgms/" }, isPartOf: { "@type": "WebSite", name: "Tripiva", url: origin },
+        mainEntityOfPage: origin + placeUrl(place, lang), author: { "@type": "Person", name: "Enes", url: `${origin}/about.html`, sameAs: ["https://www.instagram.com/ensdgms/"] }, isPartOf: { "@type": "WebSite", name: "Tripiva", url: origin },
       }) }));
     }
     // Addresses of the previous site keep working. The redirect is remembered only briefly, in case that site is put back.
@@ -84,9 +91,9 @@ export default async (request) => {
     if (moved) return new Response(null, { status: 301, headers: { Location: placeUrl(moved, lang), ...headers, "Cache-Control": "public, max-age=3600" } });
   }
   if (pathname === "/") {
-    return send(render({ ...base, color: places[0]?.color, path: "/", title: V.title("home"), text: V.t("homeText"), image: places[0] && photo(places[0]), extra: json({ "@context": "https://schema.org", "@type": "WebSite", name: "Tripiva", url: `${origin}/`, inLanguage: ["tr", "en"] }) }));
+    return send(render({ ...base, color: places[0]?.color, path: "/", title: V.title("home"), text: V.t("homeText"), image: places[0] && photo(places[0]), extra: ADS + json({ "@context": "https://schema.org", "@type": "WebSite", name: "Tripiva", url: `${origin}/`, inLanguage: ["tr", "en"] }) }));
   }
   return send(render({ ...base, page: V.missing(), path: pathname, title: V.title("text", V.t("missing")), text: "", robots: "noindex" }), 404);
 };
 
-export const config = { path: ["/", "/index.html", "/journeys/*", "/privacy.html", "/terms.html", "/editorial.html", "/admin", "/sitemap.xml"] };
+export const config = { path: ["/", "/index.html", "/journeys/*", "/about.html", "/contact.html", "/privacy.html", "/terms.html", "/editorial.html", "/admin", "/sitemap.xml"] };

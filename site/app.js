@@ -1,4 +1,6 @@
 {
+// Other pages carry the home page in a <template>, so their own text stands alone until it is needed.
+{ const kept = document.getElementById('home-template'); if (kept) kept.replaceWith(kept.content); }
 const $ = id => document.getElementById(id);
 const { T, REGION, PAGE, guided, full, esc, fold, src, href, url } = window.TRIPIVA;
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -109,7 +111,7 @@ function fillPlan() {
 function drawHome() {
   $('hero-intro').textContent = V.intro(places);
   $('fan').innerHTML = ['mostar', 'marrakech', 'bucharest', 'paris', 'oslo', 'ohrid', 'rome'].map(s => places.find(p => p.slug === s)).filter(Boolean).map((p, i, all) => `<img src="${src(p)}" alt="" loading="lazy" decoding="async" style="--k:${i - (all.length - 1) / 2}">`).join('');
-  homeDrawn = true; drawStrip(); drawNow(); drawMap(); drawGrid(); drawPlan();
+  ads(); homeDrawn = true; drawStrip(); drawNow(); drawMap(); drawGrid(); drawPlan();
 }
 
 const guides = {}, drafts = window.drafts = {};
@@ -123,8 +125,8 @@ function drawPlace(p) {
   const body = $('guide-body'), at = lang;
   guideOf(p).then(g => { if (body.isConnected && at === lang) body.innerHTML = V.guideBody(p, g[lang], places); }).catch(() => { if (body.isConnected) body.querySelector('.lead').textContent = t('guideFail'); });
 }
-function drawText(k) { tint('#3b4852'); $('page-view').innerHTML = V.textPage(...PAGES[k][lang]); }
-// ads belong to the guides; the script is added once, when the first guide is opened
+function drawText(k) { tint('#3b4852'); $('page-view').innerHTML = V.pageOf(PAGES, k); }
+// ads belong to the home page and the guides; the script is added once
 function ads() {
   if (!/(^|\.)tripiva\.online$/.test(location.hostname) || document.querySelector('script[src*="adsbygoogle"]')) return;
   document.head.append(Object.assign(document.createElement('script'), { async:true, crossOrigin:'anonymous', src:'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1589289252083977' }));
@@ -260,7 +262,7 @@ document.addEventListener('pointerover', e => { if (!motion || !lens || route ||
 document.addEventListener('click', e => { lastCard = e.target.closest('.card')?.querySelector('.ph') || null; }, true);
 async function sendMessage(e) {
   e.preventDefault();
-  const form = e.target, note = $('c-status'), button = form.querySelector('[type=submit]');
+  const form = e.target, note = form.querySelector('[role=status]'), button = form.querySelector('[type=submit]');
   button.disabled = true; note.textContent = t('fSending');
   try {
     const r = await fetch('/api/contact', { method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify(Object.fromEntries(new FormData(form))) });
@@ -269,7 +271,8 @@ async function sendMessage(e) {
   } catch { note.textContent = t('fFail'); }
   button.disabled = false;
 }
-$('contact-form').addEventListener('submit', e => { sendMessage(e); });
+$('contact-form').addEventListener('submit', sendMessage);
+$('page-view').addEventListener('submit', e => { if (e.target.id === 'contact-page-form') sendMessage(e); });
 $('page-view').addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (j) $(j.dataset.jump).scrollIntoView(); });
 $('menu').onclick = () => $('menu').setAttribute('aria-expanded', String($('nav').classList.toggle('open')));
 $('nav').addEventListener('click', e => { if (e.target.closest('a')) { $('nav').classList.remove('open'); $('menu').setAttribute('aria-expanded', 'false'); } });
